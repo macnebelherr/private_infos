@@ -1,0 +1,284 @@
+// Automatisch erzeugt von werkzeuge/filmseite/film-hinzufuegen.py – nicht von Hand bearbeiten,
+// sondern filme.json ändern und das Skript mit --nur-js laufen lassen.
+window.FILME = [
+  {
+    "id": "digitalisierung-bbs-2026",
+    "titel": "Digitalisierung an der BBS Walsrode – 2026",
+    "kategorie": "werbefilm",
+    "datum": "2026-11-27",
+    "text": "Jahresrückblick in 96 Sekunden: alle Schul-Tools des Jahres – quer für die Konferenz, hochkant für Instagram.",
+    "fassungen": [
+      {
+        "label": "Quer 16:9",
+        "datei": "filme/digitalisierung-bbs-2026.mp4",
+        "bild": "filme/digitalisierung-bbs-2026.jpg",
+        "breite": 1280,
+        "hoehe": 720,
+        "sekunden": 97,
+        "bytes": 5810463
+      },
+      {
+        "label": "Hochkant 9:16",
+        "datei": "filme/digitalisierung-bbs-2026-hoch.mp4",
+        "bild": "filme/digitalisierung-bbs-2026-hoch.jpg",
+        "breite": 720,
+        "hoehe": 1280,
+        "sekunden": 97,
+        "bytes": 5818935
+      }
+    ]
+  },
+  {
+    "id": "mathe-arccos-geogebra",
+    "titel": "arccos in GeoGebra: Grad oder Bogenmaß?",
+    "kategorie": "erklaerfilm",
+    "datum": "2026-11-22",
+    "text": "Für Schülerinnen und Schüler: warum GeoGebra beim arccos plötzlich Bogenmaß liefert – und wie man Grad bekommt.",
+    "fassungen": [
+      {
+        "label": "Hochkant 9:16",
+        "datei": "filme/mathe-arccos-geogebra.mp4",
+        "bild": "filme/mathe-arccos-geogebra.jpg",
+        "breite": 720,
+        "hoehe": 1280,
+        "sekunden": 55,
+        "bytes": 1728277
+      }
+    ]
+  },
+  {
+    "id": "fotos-social-media-redaktionsplan",
+    "titel": "Fotos Social Media: Redaktionsplan",
+    "kategorie": "erklaerfilm",
+    "datum": "2026-11-21",
+    "text": "Erklär- und Werbefilm fürs Kollegium: Fotos hochladen, Beiträge im Redaktionsplan planen, Ideen sammeln und drucken.",
+    "fassungen": [
+      {
+        "label": "Quer 16:9",
+        "datei": "filme/fotos-social-media-redaktionsplan.mp4",
+        "bild": "filme/fotos-social-media-redaktionsplan.jpg",
+        "breite": 1280,
+        "hoehe": 720,
+        "sekunden": 82,
+        "bytes": 4597708
+      }
+    ]
+  },
+  {
+    "id": "lf9-bau-die-halle",
+    "titel": "Lernspiel „Bau die Halle“ (Metallbauer LF 9)",
+    "kategorie": "werbefilm",
+    "datum": "2026-11-17",
+    "text": "Kurzer Werbefilm für das Prüfungstraining der Metallbauer: Fragen beantworten, die Halle wächst mit.",
+    "fassungen": [
+      {
+        "label": "Quer 16:9",
+        "datei": "filme/lf9-bau-die-halle.mp4",
+        "bild": "filme/lf9-bau-die-halle.jpg",
+        "breite": 1280,
+        "hoehe": 720,
+        "sekunden": 28,
+        "bytes": 1352624
+      }
+    ]
+  },
+  {
+    "id": "jarvis-kaffeepause",
+    "titel": "Jarvis: Kaffeepause",
+    "kategorie": "privat",
+    "datum": "2026-11-08",
+    "text": "Spaßvideo mit eigenem Sci-Fi-Helm-HUD: Jarvis meldet, dass der Kaffee fertig ist – die Pause aber noch nicht.",
+    "fassungen": [
+      {
+        "label": "Quer 16:9",
+        "datei": "filme/jarvis-kaffeepause.mp4",
+        "bild": "filme/jarvis-kaffeepause.jpg",
+        "breite": 1280,
+        "hoehe": 720,
+        "sekunden": 30,
+        "bytes": 2839242
+      },
+      {
+        "label": "Hochkant 9:16",
+        "datei": "filme/jarvis-kaffeepause-hoch.mp4",
+        "bild": "filme/jarvis-kaffeepause-hoch.jpg",
+        "breite": 720,
+        "hoehe": 1280,
+        "sekunden": 30,
+        "bytes": 2753757
+      }
+    ],
+    "hinweis": "Geräusche: „Jingle_Win_00.wav“ von LittleRobotSoundFactory (<a href=\"https://freesound.org/people/LittleRobotSoundFactory/sounds/270528\">Freesound</a>, CC BY 4.0); „futuretrocomputing_10_suonho.wav“ von suonho (<a href=\"https://freesound.org/people/suonho/sounds/3647\">Freesound</a>, CC BY 4.0); „Error Bleep 1“ von original_sound (<a href=\"https://freesound.org/people/original_sound/sounds/372200\">Freesound</a>, CC BY 3.0); „UI Confirmation Alert, C5.wav“ von InspectorJ (<a href=\"https://freesound.org/people/InspectorJ/sounds/403018\">Freesound</a>, CC BY 4.0); „cinematic boom 130730_06.wav“ von klankbeeld (<a href=\"https://freesound.org/people/klankbeeld/sounds/195790\">Freesound</a>, CC BY 4.0); „Keyboard Typing Sounds - ‎27 November ‎2011, ‏‎12:11:52 A.M.“ von crz1990 (<a href=\"https://freesound.org/people/crz1990/sounds/135872\">Freesound</a>, CC BY 3.0)."
+  },
+  {
+    "id": "portal-aufsicht-aendern-und-mitteilen",
+    "titel": "Abteilungsportal: Aufsicht ändern und mitteilen",
+    "kategorie": "erklaerfilm",
+    "datum": "2026-11-05",
+    "text": "Für die Abteilungsleitung: Aufsicht tauschen und die betroffenen Kollegen gleich per Mail informieren.",
+    "fassungen": [
+      {
+        "label": "Quer 16:9",
+        "datei": "filme/portal-aufsicht-aendern-und-mitteilen.mp4",
+        "bild": "filme/portal-aufsicht-aendern-und-mitteilen.jpg",
+        "breite": 1280,
+        "hoehe": 720,
+        "sekunden": 36,
+        "bytes": 1279198
+      }
+    ]
+  },
+  {
+    "id": "portal-meine-aufsicht-finden",
+    "titel": "Abteilungsportal: Meine Aufsicht finden",
+    "kategorie": "erklaerfilm",
+    "datum": "2026-11-03",
+    "text": "Für alle Lehrkräfte: in einer halben Minute die eigenen Aufsichten im Abteilungsportal finden.",
+    "fassungen": [
+      {
+        "label": "Quer 16:9",
+        "datei": "filme/portal-meine-aufsicht-finden.mp4",
+        "bild": "filme/portal-meine-aufsicht-finden.jpg",
+        "breite": 1280,
+        "hoehe": 720,
+        "sekunden": 30,
+        "bytes": 1059855
+      }
+    ]
+  },
+  {
+    "id": "claudes-gedaechtnis",
+    "titel": "Claudes Gedächtnis – vorher und nachher",
+    "kategorie": "privat",
+    "datum": "2026-11-03",
+    "text": "Animierte Karte, wie Claude sich Regeln und Projektwissen merkt – einmal vor, einmal nach dem großen Aufräumen.",
+    "fassungen": [
+      {
+        "label": "Vorher",
+        "datei": "claudes-gedaechtnis-vorher.mp4",
+        "bild": "filme/claudes-gedaechtnis.jpg",
+        "breite": 1920,
+        "hoehe": 1080,
+        "sekunden": 63,
+        "bytes": 6128540
+      },
+      {
+        "label": "Nachher",
+        "datei": "claudes-gedaechtnis-nachher.mp4",
+        "bild": "filme/claudes-gedaechtnis-2.jpg",
+        "breite": 1920,
+        "hoehe": 1080,
+        "sekunden": 63,
+        "bytes": 6235869
+      }
+    ]
+  },
+  {
+    "id": "portal-aufsicht-selbst-aendern",
+    "titel": "Abteilungsportal: Aufsicht selbst ändern",
+    "kategorie": "erklaerfilm",
+    "datum": "2026-10-09",
+    "text": "Wie Kolleginnen mit Admin-Zugang eine Aufsicht im Abteilungsportal selbst umtragen – Schritt für Schritt, mit Demo-Daten.",
+    "fassungen": [
+      {
+        "label": "Quer 16:9",
+        "datei": "filme/portal-aufsicht-selbst-aendern.mp4",
+        "bild": "filme/portal-aufsicht-selbst-aendern.jpg",
+        "breite": 1280,
+        "hoehe": 720,
+        "sekunden": 56,
+        "bytes": 1941594
+      }
+    ]
+  },
+  {
+    "id": "lplan-spot",
+    "titel": "Stundenplan-App LPlan – der Spot",
+    "kategorie": "werbefilm",
+    "datum": "2026-10-05",
+    "text": "Werbespot im Hochformat: was die Stundenplan-App für Lehrkräfte kann, mit Stimme und selbst komponierter Musik.",
+    "fassungen": [
+      {
+        "label": "Hochkant 9:16",
+        "datei": "filme/lplan-spot.mp4",
+        "bild": "filme/lplan-spot.jpg",
+        "breite": 720,
+        "hoehe": 1280,
+        "sekunden": 38,
+        "bytes": 2907628
+      }
+    ]
+  },
+  {
+    "id": "lplan-kurz-erklaert",
+    "titel": "Stundenplan-App LPlan – kurz erklärt",
+    "kategorie": "erklaerfilm",
+    "datum": "2026-10-02",
+    "text": "Fünf kurze Hochkant-Clips zur Stundenplan-App für Lehrkräfte: Einrichten, Farben, Ferien, Statistik, Archiv.",
+    "fassungen": [
+      {
+        "label": "Teil 1: Einrichten",
+        "datei": "filme/lplan-kurz-erklaert.mp4",
+        "bild": "filme/lplan-kurz-erklaert.jpg",
+        "breite": 720,
+        "hoehe": 1280,
+        "sekunden": 23,
+        "bytes": 1031515
+      },
+      {
+        "label": "Teil 2: Farben und Änderungen",
+        "datei": "filme/lplan-kurz-erklaert-2.mp4",
+        "bild": "filme/lplan-kurz-erklaert-2.jpg",
+        "breite": 720,
+        "hoehe": 1280,
+        "sekunden": 24,
+        "bytes": 1052951
+      },
+      {
+        "label": "Teil 3: Ferien und Schul-Info",
+        "datei": "filme/lplan-kurz-erklaert-3.mp4",
+        "bild": "filme/lplan-kurz-erklaert-3.jpg",
+        "breite": 720,
+        "hoehe": 1280,
+        "sekunden": 18,
+        "bytes": 849010
+      },
+      {
+        "label": "Teil 4: Statistik",
+        "datei": "filme/lplan-kurz-erklaert-4.mp4",
+        "bild": "filme/lplan-kurz-erklaert-4.jpg",
+        "breite": 720,
+        "hoehe": 1280,
+        "sekunden": 19,
+        "bytes": 807450
+      },
+      {
+        "label": "Teil 5: Archiv und Mehrarbeit",
+        "datei": "filme/lplan-kurz-erklaert-5.mp4",
+        "bild": "filme/lplan-kurz-erklaert-5.jpg",
+        "breite": 720,
+        "hoehe": 1280,
+        "sekunden": 22,
+        "bytes": 912279
+      }
+    ]
+  },
+  {
+    "id": "pumpenmodell",
+    "titel": "Pumpenmodell zum Selbstdrucken",
+    "kategorie": "werbefilm",
+    "datum": "2026-09-15",
+    "text": "Das 3D-gedruckte Pumpenmodell für den Metallunterricht in einer halben Minute vorgestellt.",
+    "fassungen": [
+      {
+        "label": "Quer 16:9",
+        "datei": "filme/pumpenmodell.mp4",
+        "bild": "filme/pumpenmodell.jpg",
+        "breite": 1280,
+        "hoehe": 720,
+        "sekunden": 30,
+        "bytes": 2484053
+      }
+    ]
+  }
+];

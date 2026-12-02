@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Filme – Privat</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Die Seite baut sich aus filme/filme.js auf. Neue Filme kommen über
+     werkzeuge/filmseite/film-hinzufuegen.py dazu – hier muss dafür nichts geändert werden. */
+  main.filme-page {
+    display: block;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 2vh 6vw 10vh;
+  }
+  .filme-intro h1 { margin-bottom: 10px; }
+  .filme-intro p.lead { font-size: 18px; max-width: 62ch; line-height: 1.55; }
+
+  .zahlen { display: flex; flex-wrap: wrap; gap: 14px; margin: 26px 0 34px; }
+  .zahl {
+    background: var(--bg-tile);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 22px;
+    min-width: 150px;
+  }
+  .zahl b { display: block; font-size: 28px; font-weight: 600; }
+  .zahl span { font-size: 15px; color: var(--text-muted); }
+
+  /* Bereiche: getönter Hintergrund, farbiger linker Rand, farbige Überschrift */
+  .bereich {
+    --tint: color-mix(in srgb, var(--sektion-farbe) 9%, transparent);
+    background: var(--tint);
+    border: 1px solid color-mix(in srgb, var(--sektion-farbe) 25%, transparent);
+    border-left: 6px solid var(--sektion-farbe);
+    border-radius: 16px;
+    padding: 24px 26px 28px;
+    margin-bottom: 30px;
+  }
+  .bereich h2 {
+    margin: 0 0 4px;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--sektion-farbe);
+  }
+  .bereich > p { margin: 0 0 20px; font-size: 16px; color: var(--text-muted); }
+  .bereich[data-kat="erklaerfilm"] { --sektion-farbe: #4da3ff; }
+  .bereich[data-kat="werbefilm"]   { --sektion-farbe: #ff7a1a; }
+  .bereich[data-kat="privat"]      { --sektion-farbe: #c77dff; }
+
+  .raster {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 20px;
+  }
+  .film {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-tile);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color .2s, transform .15s;
+  }
+  .film:hover, .film:focus-visible {
+    border-color: var(--sektion-farbe);
+    transform: translateY(-2px);
+    outline: none;
+  }
+  .bild {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    overflow: hidden;
+  }
+  .bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .bild.hoch img { object-fit: contain; }
+  .bild.hoch::before {           /* weicher Hintergrund bei Hochkant-Filmen */
+    content: "";
+    position: absolute;
+    inset: -20px;
+    background: var(--poster) center / cover;
+    filter: blur(18px) brightness(.45);
+  }
+  .bild.hoch img { position: relative; }
+  .abspielen {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 62px; height: 62px;
+    margin: -31px 0 0 -31px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .55);
+    border: 2px solid rgba(255, 255, 255, .85);
+    transition: background .2s;
+  }
+  .abspielen::after {            /* Dreieck per CSS */
+    content: "";
+    position: absolute;
+    left: 24px; top: 18px;
+    border-style: solid;
+    border-width: 12px 0 12px 19px;
+    border-color: transparent transparent transparent #fff;
+  }
+  .film:hover .abspielen { background: var(--sektion-farbe); }
+  .dauer {
+    position: absolute;
+    right: 10px; bottom: 10px;
+    background: rgba(0, 0, 0, .75);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .film-text { padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; }
+  .film-text h3 { margin: 0 0 6px; font-size: 19px; font-weight: 600; line-height: 1.3; }
+  .meta { font-size: 14px; color: var(--text-muted); margin-bottom: 10px; }
+  .film-text p { margin: 0 0 14px; font-size: 16px; line-height: 1.5; flex: 1; }
+  .fassungen { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fassungen button {
+    font: inherit;
+    font-size: 14px;
+    color: var(--text);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    cursor: pointer;
+  }
+  .fassungen button:hover,
+  .fassungen button.aktiv { border-color: var(--sektion-farbe); color: var(--sektion-farbe); }
+
+  /* Abspiel-Fenster */
+  .overlay {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, .78);
+  }
+  .overlay[hidden] { display: none; }
+  body.offen { overflow: hidden; }
+  .fenster {
+    position: relative;
+    width: min(1100px, 100%);
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    background: var(--bg-tile);
+    border: 1px solid var(--border);
+    border-left: 6px solid var(--sektion-farbe, var(--accent));
+    border-radius: 16px;
+    padding: 22px 24px 24px;
+  }
+  .fenster video {
+    display: block;
+    width: 100%;
+    max-height: 70vh;
+    background: #000;
+    border-radius: 10px;
+  }
+  .fenster h2 { margin: 16px 0 4px; font-size: 24px; font-weight: 600; color: var(--sektion-farbe); padding-right: 44px; }
+  .fenster .meta { margin-bottom: 12px; }
+  .fenster p { font-size: 17px; line-height: 1.55; margin: 0 0 14px; }
+  .fenster .fassungen { margin-bottom: 14px; }
+  .fenster .klein { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+  .fenster .klein a { color: var(--text-muted); }
+  .laden {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 15px;
+    color: var(--text);
+    text-decoration: none;
+    border-bottom: 1px solid var(--sektion-farbe);
+  }
+  .schliessen {
+    position: absolute; top: 14px; right: 14px; z-index: 2;
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--bg-tile);
+    color: var(--text);
+    font-size: 18px;
+    cursor: pointer;
+  }
+  .schliessen:hover { border-color: var(--accent); }
+  .fenster .oben { padding-top: 44px; }
+
+  @media (max-width: 640px) {
+    main.filme-page { text-align: left; }
+    .zahlen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .zahl { min-width: 0; padding: 10px 12px; }
+    .zahl b { font-size: 22px; }
+    .zahl span { font-size: 13px; }
+    .bereich { padding: 18px 14px 20px; }
+    .overlay { padding: 8px; }
+    .fenster { padding: 14px 14px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="projekte.html"><i class="ti ti-arrow-left" aria-hidden="true"></i> PROJEKTE</a>
+  <button class="theme-toggle" id="themeToggle" aria-label="Hell/Dunkel umschalten">
+    <i class="ti ti-sun-moon" aria-hidden="true"></i>
+  </button>
+</header>
+
+<main class="filme-page">
+  <div class="filme-intro">
+    <h1>Filme</h1>
+    <p class="lead">Erklärfilme, Werbefilme und Experimente, die ich mit Claude gebaut habe – Bildschirmaufnahmen aus Demo-Kopien mit erfundenen Daten, Stimme per KI, Animation mit HyperFrames. Film anklicken zum Abspielen.</p>
+  </div>
+  <div class="zahlen" id="zahlen"></div>
+  <div id="bereiche"></div>
+</main>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="fenster" role="dialog" aria-modal="true" aria-labelledby="fTitel" tabindex="-1">
+    <button class="schliessen" id="schliessen" aria-label="Schließen"><i class="ti ti-x" aria-hidden="true"></i></button>
+    <div class="oben">
+      <video id="fVideo" controls playsinline preload="metadata"></video>
+    </div>
+    <h2 id="fTitel"></h2>
+    <div class="meta" id="fMeta"></div>
+    <div class="fassungen" id="fFassungen"></div>
+    <p id="fText"></p>
+    <a class="laden" id="fLaden" download>Datei herunterladen <i class="ti ti-download" aria-hidden="true"></i></a>
+    <p class="klein" id="fHinweis" hidden></p>
+  </div>
+</div>
+
+<script src="theme.js"></script>
+<script src="filme/filme.js"></script>
+<script>
+(function () {
+  var BEREICHE = [
+    { kat: 'erklaerfilm', titel: 'Erklärfilme', text: 'Kurze Anleitungen zu den Schul-Tools und für den Unterricht.' },
+    { kat: 'werbefilm',   titel: 'Werbefilme', text: 'Spots und Rückblicke, die zeigen, was entstanden ist.' },
+    { kat: 'privat',      titel: 'Privat und Experimente', text: 'Spielereien und Versuche rund um Claude.' }
+  ];
+  var FILME = window.FILME || [];
+  var MONATE = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+
+  function datum(iso) { var t = iso.split('-'); return Number(t[2]) + '. ' + MONATE[Number(t[1]) - 1] + ' ' + t[0]; }
+  function zeit(s) { var m = Math.floor(s / 60), r = s % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
+  function mb(b) { return (b / 1048576).toFixed(1).replace('.', ',') + ' MB'; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function istHoch(f) { return f.hoehe > f.breite; }
+
+  // Kennzahlen
+  var gesamt = 0, anzahl = 0;
+  FILME.forEach(function (f) { f.fassungen.forEach(function (x) { gesamt += x.sekunden; anzahl++; }); });
+  var zahlen = document.getElementById('zahlen');
+  [[FILME.length, 'Filme'], [anzahl, 'Fassungen und Teile'], [Math.round(gesamt / 60) + ' min', 'Laufzeit insgesamt']].forEach(function (z) {
+    var d = el('div', 'zahl'); d.appendChild(el('b', null, z[0])); d.appendChild(el('span', null, z[1])); zahlen.appendChild(d);
+  });
+
+  // Bereiche und Karten
+  var wurzel = document.getElementById('bereiche');
+  BEREICHE.forEach(function (b) {
+    var liste = FILME.filter(function (f) { return f.kategorie === b.kat; });
+    if (!liste.length) return;
+    var sec = el('section', 'bereich'); sec.dataset.kat = b.kat;
+    sec.appendChild(el('h2', null, b.titel));
+    sec.appendChild(el('p', null, b.text));
+    var raster = el('div', 'raster');
+    liste.forEach(function (f) { raster.appendChild(karte(f)); });
+    sec.appendChild(raster);
+    wurzel.appendChild(sec);
+  });
+
+  function karte(f) {
+    var erste = f.fassungen[0];
+    var k = el('article', 'film'); k.tabIndex = 0; k.setAttribute('role', 'button');
+    k.setAttribute('aria-label', f.titel + ' abspielen');
+    var bild = el('div', 'bild' + (istHoch(erste) ? ' hoch' : ''));
+    bild.style.setProperty('--poster', 'url("' + erste.bild + '")');
+    var img = el('img'); img.src = erste.bild; img.alt = ''; img.loading = 'lazy';
+    bild.appendChild(img);
+    bild.appendChild(el('span', 'abspielen'));
+    var ges = f.fassungen.length > 1 && /^Teil/.test(f.fassungen[0].label)
+      ? f.fassungen.reduce(function (s, x) { return s + x.sekunden; }, 0) : erste.sekunden;
+    bild.appendChild(el('span', 'dauer', zeit(ges)));
+    k.appendChild(bild);
+    var t = el('div', 'film-text');
+    t.appendChild(el('h3', null, f.titel));
+    t.appendChild(el('div', 'meta', datum(f.datum)));
+    t.appendChild(el('p', null, f.text));
+    if (f.fassungen.length > 1) {
+      var fs = el('div', 'fassungen');
+      f.fassungen.forEach(function (x, i) {
+        var btn = el('button', null, x.label); btn.type = 'button';
+        btn.addEventListener('click', function (e) { e.stopPropagation(); oeffnen(f, i); });
+        fs.appendChild(btn);
+      });
+      t.appendChild(fs);
+    }
+    k.appendChild(t);
+    k.addEventListener('click', function () { oeffnen(f, 0); });
+    k.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); oeffnen(f, 0); } });
+    return k;
+  }
+
+  // Abspiel-Fenster
+  var overlay = document.getElementById('overlay'), fenster = overlay.querySelector('.fenster');
+  var video = document.getElementById('fVideo'), letzte = null;
+  function oeffnen(f, i) {
+    letzte = document.activeElement;
+    var farbe = getComputedStyle(document.querySelector('.bereich[data-kat="' + f.kategorie + '"]')).getPropertyValue('--sektion-farbe');
+    fenster.style.setProperty('--sektion-farbe', farbe);
+    document.getElementById('fTitel').textContent = f.titel;
+    document.getElementById('fText').textContent = f.text;
+    var h = document.getElementById('fHinweis');
+    if (f.hinweis) { h.innerHTML = f.hinweis; h.hidden = false; } else { h.hidden = true; }
+    var fs = document.getElementById('fFassungen'); fs.innerHTML = '';
+    if (f.fassungen.length > 1) {
+      f.fassungen.forEach(function (x, j) {
+        var btn = el('button', j === i ? 'aktiv' : null, x.label); btn.type = 'button';
+        btn.addEventListener('click', function () { zeigen(f, j, true); });
+        fs.appendChild(btn);
+      });
+    }
+    overlay.hidden = false; document.body.classList.add('offen');
+    zeigen(f, i, true);
+    fenster.focus();
+  }
+  function zeigen(f, i, starten) {
+    var x = f.fassungen[i];
+    video.src = x.datei; video.poster = x.bild;
+    video.style.aspectRatio = x.breite + ' / ' + x.hoehe;
+    document.getElementById('fMeta').textContent =
+      datum(f.datum) + ' · ' + x.label + ' · ' + zeit(x.sekunden) + ' · ' + mb(x.bytes);
+    var laden = document.getElementById('fLaden'); laden.href = x.datei;
+    Array.prototype.forEach.call(document.querySelectorAll('#fFassungen button'), function (b, j) { b.classList.toggle('aktiv', j === i); });
+    if (starten) { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+  }
+  function schliessen() {
+    video.pause(); video.removeAttribute('src'); video.load();
+    overlay.hidden = true; document.body.classList.remove('offen');
+    if (letzte) letzte.focus();
+  }
+  document.getElementById('schliessen').addEventListener('click', schliessen);
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) schliessen(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !overlay.hidden) schliessen(); });
+})();
+</script>
+</body>
+</html>
