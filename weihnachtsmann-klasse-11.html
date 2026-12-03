@@ -2,7 +2,12 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nordpol-Show">
+<meta name="theme-color" content="#0b1626">
 <meta name="robots" content="noindex, nofollow">
 <title>Datenerhebung Nordpol – Klasse 11</title>
 <style>
@@ -252,7 +257,7 @@
 </div></div>
 <div id="hinweis"><span class="h-maus">Weiter: Klick · Leertaste · → · Presenter &nbsp;|&nbsp; Zurück: ← &nbsp;|&nbsp; F: Vollbild &nbsp;|&nbsp; B: Bild schwarz</span><span class="h-touch">Rechts tippen = weiter · links tippen = zurück · oder wischen</span></div>
 <div id="schwarz"></div>
-<div id="tasten"><button id="btnZurueck" aria-label="Zurück">‹</button><button id="btnWeiter" aria-label="Weiter">›</button></div>
+<div id="tasten"><button id="btnVoll" aria-label="Vollbild" style="font-size:24px">⛶</button><button id="btnZurueck" aria-label="Zurück">‹</button><button id="btnWeiter" aria-label="Weiter">›</button></div>
 <div id="drehen"><div class="emoji">📱↻</div>Bitte das Handy quer halten.<br><small>(oder hier tippen, um trotzdem hochkant weiterzumachen)</small><br><small>Weiter: rechts tippen oder nach links wischen · Zurück: links tippen</small></div>
 
 <script>
@@ -413,7 +418,7 @@ function zurueck(){
 addEventListener('keydown', e => {
   if (['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){ e.preventDefault(); weiter(); }
   else if (['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){ e.preventDefault(); zurueck(); }
-  else if (e.key === 'f' || e.key === 'F'){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{}); }
+  else if (e.key === 'f' || e.key === 'F'){ document.getElementById('btnVoll').click(); }
   else if (e.key === 'b' || e.key === 'B' || e.key === '.'){ const s = document.getElementById('schwarz'); s.style.display = s.style.display === 'block' ? 'none' : 'block'; }
   else if (e.key === 'Home'){ f = 0; schritt = 0; zeigen(true); }
 });
@@ -429,6 +434,16 @@ addEventListener('pointerup', e => {
   if (e.pointerType !== 'mouse' && e.clientX < innerWidth * 0.3) zurueck(); else weiter();
 });
 document.getElementById('drehen').addEventListener('pointerup', e => { e.stopPropagation(); startX = null; e.currentTarget.classList.add('weg'); });
+(() => {
+  const voll = document.getElementById('btnVoll'), de = document.documentElement;
+  const req = de.requestFullscreen || de.webkitRequestFullscreen;
+  const imVollbild = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  if (!req || standalone) { voll.style.display = 'none'; return; }
+  voll.addEventListener('click', e => { e.stopPropagation();
+    if (imVollbild()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else { try { const r = req.call(de); if (r && r.catch) r.catch(()=>{}); } catch(_){} } });
+})();
 document.getElementById('btnWeiter').addEventListener('click', e => { e.stopPropagation(); weiter(); });
 document.getElementById('btnZurueck').addEventListener('click', e => { e.stopPropagation(); zurueck(); });
 addEventListener('contextmenu', e => { e.preventDefault(); zurueck(); });
