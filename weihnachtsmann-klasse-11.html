@@ -17,6 +17,7 @@
   .emoji{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;font-weight:normal}
 
   /* Bühne 1600×900, wird auf jede Beamer-Auflösung skaliert */
+  #rahmen{position:fixed;inset:0;overflow:hidden}
   #buehne{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0;
     background:radial-gradient(ellipse at 50% 120%,var(--nacht2),var(--nacht) 70%);overflow:hidden}
   #schnee{position:absolute;inset:0;pointer-events:none;z-index:1}
@@ -149,11 +150,23 @@
     font-size:15px;padding:10px 18px;border-radius:10px;z-index:10;transition:opacity 1s;pointer-events:none}
   #hinweis.weg{opacity:0}
   #schwarz{position:fixed;inset:0;background:#000;z-index:20;display:none}
+  html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  #tasten{position:fixed;right:14px;bottom:14px;z-index:15;display:none;gap:10px}
+  #tasten button{width:58px;height:58px;border-radius:50%;border:0;font-size:30px;font-weight:700;
+    background:rgba(255,255,255,.18);color:#fff;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  #tasten button:active{background:rgba(255,255,255,.4)}
+  .h-touch{display:none}
+  @media (hover:none),(pointer:coarse){#tasten{display:flex} .h-maus{display:none} .h-touch{display:inline}}
+  #drehen{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;
+    background:#0b1626;color:#f7f2e8;font-size:20px;text-align:center;padding:30px}
+  #drehen div{font-size:64px}
+  #drehen.weg{display:none!important}
+  @media (orientation:portrait) and (max-width:700px){#drehen{display:flex}}
   @media (prefers-reduced-motion: reduce){*{animation-duration:.01s!important;animation-delay:0s!important}}
 </style>
 </head>
 <body>
-<div id="buehne">
+<div id="rahmen"><div id="buehne">
   <canvas id="schnee" width="1600" height="900"></canvas>
 
   <!-- 0 Titel -->
@@ -236,9 +249,11 @@
   </section>
 
   <div id="fortschritt"></div>
-</div>
-<div id="hinweis">Weiter: Klick · Leertaste · → · Presenter &nbsp;|&nbsp; Zurück: ← &nbsp;|&nbsp; F: Vollbild &nbsp;|&nbsp; B: Bild schwarz</div>
+</div></div>
+<div id="hinweis"><span class="h-maus">Weiter: Klick · Leertaste · → · Presenter &nbsp;|&nbsp; Zurück: ← &nbsp;|&nbsp; F: Vollbild &nbsp;|&nbsp; B: Bild schwarz</span><span class="h-touch">Rechts tippen = weiter · links tippen = zurück · oder wischen</span></div>
 <div id="schwarz"></div>
+<div id="tasten"><button id="btnZurueck" aria-label="Zurück">‹</button><button id="btnWeiter" aria-label="Weiter">›</button></div>
+<div id="drehen"><div class="emoji">📱↻</div>Bitte das Handy quer halten.<br><small>(oder hier tippen, um trotzdem hochkant weiterzumachen)</small><br><small>Weiter: rechts tippen oder nach links wischen · Zurück: links tippen</small></div>
 
 <script>
 const NS = 'http://www.w3.org/2000/svg';
@@ -402,7 +417,20 @@ addEventListener('keydown', e => {
   else if (e.key === 'b' || e.key === 'B' || e.key === '.'){ const s = document.getElementById('schwarz'); s.style.display = s.style.display === 'block' ? 'none' : 'block'; }
   else if (e.key === 'Home'){ f = 0; schritt = 0; zeigen(true); }
 });
-addEventListener('click', weiter);
+// Maus und Touch: rechts tippen = weiter, linkes Drittel = zurück, Wischen geht auch
+let startX = null, startY = null;
+addEventListener('pointerdown', e => { startX = e.clientX; startY = e.clientY; });
+addEventListener('pointerup', e => {
+  if (e.button > 0 || startX === null) return;
+  if (e.target.closest('#tasten')) { startX = null; return; }
+  const dx = e.clientX - startX, dy = e.clientY - startY; startX = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { dx < 0 ? weiter() : zurueck(); return; }
+  if (Math.abs(dx) > 15 || Math.abs(dy) > 15) return;
+  if (e.pointerType !== 'mouse' && e.clientX < innerWidth * 0.3) zurueck(); else weiter();
+});
+document.getElementById('drehen').addEventListener('pointerup', e => { e.stopPropagation(); startX = null; e.currentTarget.classList.add('weg'); });
+document.getElementById('btnWeiter').addEventListener('click', e => { e.stopPropagation(); weiter(); });
+document.getElementById('btnZurueck').addEventListener('click', e => { e.stopPropagation(); zurueck(); });
 addEventListener('contextmenu', e => { e.preventDefault(); zurueck(); });
 
 const m = location.hash.match(/^#(\d+)\.(\d+)$/);
