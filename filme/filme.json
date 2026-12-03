@@ -1,5 +1,23 @@
 [
   {
+    "id": "bussgeld-formular",
+    "titel": "Bußgeld-Formular",
+    "kategorie": "erklaerfilm",
+    "datum": "2026-12-03",
+    "text": "So füllt das Werkzeug das Formular „040 Bußgeld OWI“ aus Word-Vorlage und Klassenbuch-Export – mit Lehrer-Passwort, nur im Browser, ohne Speichern.",
+    "fassungen": [
+      {
+        "label": "Quer 16:9",
+        "datei": "filme/bussgeld-formular.mp4",
+        "bild": "filme/bussgeld-formular.jpg",
+        "breite": 1280,
+        "hoehe": 720,
+        "sekunden": 90,
+        "bytes": 4146282
+      }
+    ]
+  },
+  {
     "id": "digitalisierung-bbs-2026",
     "titel": "Digitalisierung an der BBS Walsrode – 2026",
     "kategorie": "werbefilm",
