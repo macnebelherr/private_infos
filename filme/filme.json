@@ -19,6 +19,25 @@
     "hinweis": "KI-erzeugt über Replicate: Bilder Google Nano Banana, Bewegung Wan 2.2, Stimmen ElevenLabs v3, Musik Meta MusicGen. Alle Figuren außer dem Lehrer sind erfunden."
   },
   {
+    "id": "bonusaufgabe-folge-2",
+    "titel": "Die Bonusaufgabe – Folge 2: Die Reihe",
+    "kategorie": "privat",
+    "datum": "2026-12-09",
+    "text": "Was stand auf dem Blatt? Keine Formel, sondern eine unendliche Summe – und auf der Rückseite wartet schon die nächste Aufgabe. Komplett KI-erzeugt, der Lehrer ist mein Avatar.",
+    "fassungen": [
+      {
+        "label": "Hochkant 9:16",
+        "datei": "filme/bonusaufgabe-folge-2.mp4",
+        "bild": "filme/bonusaufgabe-folge-2.jpg",
+        "breite": 720,
+        "hoehe": 1264,
+        "sekunden": 34,
+        "bytes": 2753458
+      }
+    ],
+    "hinweis": "KI-erzeugt über Replicate: Bilder Google Nano Banana, Bewegung Wan 2.2, Stimmen ElevenLabs v3, Musik Meta MusicGen. Handschrift und Blatt-Einstellungen lokal gebaut. Alle Figuren außer dem Lehrer sind erfunden."
+  },
+  {
     "id": "bussgeld-formular",
     "titel": "Bußgeld-Formular",
     "kategorie": "erklaerfilm",
