@@ -38,6 +38,25 @@
     "hinweis": "KI-erzeugt über Replicate: Bilder Google Nano Banana, Bewegung Wan 2.2, Stimmen ElevenLabs v3, Musik Meta MusicGen. Handschrift und Blatt-Einstellungen lokal gebaut. Alle Figuren außer dem Lehrer sind erfunden."
   },
   {
+    "id": "bonusaufgabe-folge-3",
+    "titel": "Die Bonusaufgabe – Folge 3: Die Handschrift",
+    "kategorie": "privat",
+    "datum": "2026-12-09",
+    "text": "Der Lehrer kennt die Aufgabe – aus seiner eigenen Abiturklausur. Der Schüler knackt das Gaußsche Integral mit einem Kreis, den keiner sieht. Komplett KI-erzeugt, der Lehrer ist mein Avatar.",
+    "fassungen": [
+      {
+        "label": "Hochkant 9:16",
+        "datei": "filme/bonusaufgabe-folge-3.mp4",
+        "bild": "filme/bonusaufgabe-folge-3.jpg",
+        "breite": 720,
+        "hoehe": 1264,
+        "sekunden": 40,
+        "bytes": 4324071
+      }
+    ],
+    "hinweis": "KI-erzeugt über Replicate: Bilder Google Nano Banana, Bewegung Wan 2.2, Stimmen ElevenLabs v3, Musik Meta MusicGen. Handschrift und Blatt-Einstellungen lokal gebaut. Alle Figuren außer dem Lehrer sind erfunden."
+  },
+  {
     "id": "bussgeld-formular",
     "titel": "Bußgeld-Formular",
     "kategorie": "erklaerfilm",
