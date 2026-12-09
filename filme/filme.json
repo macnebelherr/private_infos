@@ -1,5 +1,24 @@
 [
   {
+    "id": "bonusaufgabe-folge-1",
+    "titel": "Die Bonusaufgabe – Folge 1",
+    "kategorie": "privat",
+    "datum": "2026-12-09",
+    "text": "Short-Drama-Versuch: Eine unlösbare Bonusaufgabe in der Mathe-Klausur – bis ein Schüler das Integral von e hoch x² anpackt. Komplett KI-erzeugt, der Lehrer ist mein Avatar.",
+    "fassungen": [
+      {
+        "label": "Hochkant 9:16",
+        "datei": "filme/bonusaufgabe-folge-1.mp4",
+        "bild": "filme/bonusaufgabe-folge-1.jpg",
+        "breite": 720,
+        "hoehe": 1264,
+        "sekunden": 34,
+        "bytes": 3202744
+      }
+    ],
+    "hinweis": "KI-erzeugt über Replicate: Bilder Google Nano Banana, Bewegung Wan 2.2, Stimmen ElevenLabs v3, Musik Meta MusicGen. Alle Figuren außer dem Lehrer sind erfunden."
+  },
+  {
     "id": "bussgeld-formular",
     "titel": "Bußgeld-Formular",
     "kategorie": "erklaerfilm",
