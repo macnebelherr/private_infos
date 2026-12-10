@@ -19,6 +19,24 @@
     "hinweis": "Musik: eigene Erzeugung mit MusicGen; Fotos KI-erzeugt"
   },
   {
+    "id": "sportkurswahl-kulissen",
+    "titel": "Sportkurswahl – hinter den Kulissen",
+    "kategorie": "erklaerfilm",
+    "datum": "2026-12-10",
+    "text": "Was nach der Einwahl passiert: automatische Verteilung nach festen Regeln (keine KI), Statistik, Kursschließung, Geschlechter-Quote, Nachbearbeitung – die letzte Entscheidung trifft die Sportteamleitung.",
+    "fassungen": [
+      {
+        "label": "Quer 16:9",
+        "datei": "filme/sportkurswahl-kulissen.mp4",
+        "bild": "filme/sportkurswahl-kulissen.jpg",
+        "breite": 1280,
+        "hoehe": 720,
+        "sekunden": 137,
+        "bytes": 6422030
+      }
+    ]
+  },
+  {
     "id": "bonusaufgabe-folge-1",
     "titel": "Die Bonusaufgabe – Folge 1",
     "kategorie": "privat",
