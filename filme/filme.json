@@ -37,6 +37,25 @@
     ]
   },
   {
+    "id": "zeugnisbemerkungen",
+    "titel": "Zeugnisbemerkungen melden",
+    "kategorie": "erklaerfilm",
+    "datum": "2026-12-10",
+    "text": "Fürs Handy: Wie Kolleginnen und Kollegen über den Link aus Mail oder Teams Zeugnisbemerkungen melden – Namen tippen oder aus Excel, Word und Mail einfügen, grün heißt gefunden, gelb heißt auswählen. Mit erfundenen Namen gedreht.",
+    "fassungen": [
+      {
+        "label": "Hochkant 9:16",
+        "datei": "filme/zeugnisbemerkungen.mp4",
+        "bild": "filme/zeugnisbemerkungen.jpg",
+        "breite": 720,
+        "hoehe": 1280,
+        "sekunden": 54,
+        "bytes": 2388985
+      }
+    ],
+    "hinweis": "Musik selbst erzeugt (MusicGen über Replicate)"
+  },
+  {
     "id": "bonusaufgabe-folge-1",
     "titel": "Die Bonusaufgabe – Folge 1",
     "kategorie": "privat",
