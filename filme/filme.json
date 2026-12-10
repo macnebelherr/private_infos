@@ -1,5 +1,24 @@
 [
   {
+    "id": "team-ablage-speichern",
+    "titel": "Fotos Social Media: In Team-Ablage speichern",
+    "kategorie": "erklaerfilm",
+    "datum": "2026-12-10",
+    "text": "Freigegebene Fotos und Videos per Knopf in die SharePoint-Ablage des Redaktionsteams übertragen und danach die nicht freigegebenen löschen. Mit Demo-Daten.",
+    "fassungen": [
+      {
+        "label": "Quer 16:9",
+        "datei": "filme/team-ablage-speichern.mp4",
+        "bild": "filme/team-ablage-speichern.jpg",
+        "breite": 1280,
+        "hoehe": 720,
+        "sekunden": 34,
+        "bytes": 1859697
+      }
+    ],
+    "hinweis": "Musik: eigene Erzeugung mit MusicGen; Fotos KI-erzeugt"
+  },
+  {
     "id": "bonusaufgabe-folge-1",
     "titel": "Die Bonusaufgabe – Folge 1",
     "kategorie": "privat",
