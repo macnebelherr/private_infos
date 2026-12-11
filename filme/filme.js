@@ -2,6 +2,24 @@
 // sondern filme.json ändern und das Skript mit --nur-js laufen lassen.
 window.FILME = [
   {
+    "id": "download-mappe",
+    "titel": "Fotos für die Presse: die Download-Mappe",
+    "kategorie": "erklaerfilm",
+    "datum": "2026-12-11",
+    "text": "Hochkant-Erklärfilm für die Redaktion: Fotos auswählen, Link erzeugen und an die Zeitung schicken – die lädt die Auswahl selbst als ZIP herunter. Demo-Daten.",
+    "fassungen": [
+      {
+        "label": "Hochkant 9:16",
+        "datei": "filme/download-mappe.mp4",
+        "bild": "filme/download-mappe.jpg",
+        "breite": 720,
+        "hoehe": 1280,
+        "sekunden": 50,
+        "bytes": 2849132
+      }
+    ]
+  },
+  {
     "id": "team-ablage-speichern",
     "titel": "Fotos Social Media: In Team-Ablage speichern",
     "kategorie": "erklaerfilm",
