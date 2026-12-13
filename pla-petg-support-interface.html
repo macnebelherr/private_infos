@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>PLA + PETG: saubere Support-Unterseiten mit fremdem Interface</title>
+<style>
+  /*
+    Farb-Theme der ganzen Seite: --accent/--accent-2 sind die Basisfarbe (siehe
+    Farbpalette in SKILL.md, z.B. orange/lila/blau/...). --safe/--danger nur bei
+    Bedarf anpassen (werden für den .levels-Baustein und den grünen Punkt im Eyebrow
+    verwendet, müssen nicht zur Basisfarbe passen).
+  */
+  :root {
+    --bg: #120e0a;
+    --bg-soft: #17120d;
+    --card: #1c1610;
+    --card-border: #35291e;
+    --ink: #f1e8db;
+    --ink-dim: #b9ab98;
+    --ink-faint: #8a7c6b;
+    --accent: #ff6a4d;
+    --accent-2: #ff9a80;
+    --accent-ink: #2a0e08;
+    --danger: #ff3b2f;
+    --safe: #57c98a;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --font-display: "Avenir Next", "Century Gothic", "Segoe UI Semibold", ui-sans-serif, sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", monospace;
+    --max: 740px;
+  }
+
+  :root[data-theme="light"] {
+    --bg: #faf6f0;
+    --bg-soft: #f2ebe1;
+    --card: #ffffff;
+    --card-border: #e7dccb;
+    --ink: #2a2117;
+    --ink-dim: #5c503f;
+    --ink-faint: #8a7c6b;
+    --accent: #c63a1f;
+    --accent-2: #a82e17;
+    --accent-ink: #ffffff;
+    --danger: #d13a1f;
+    --safe: #1f8a54;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #faf6f0;
+      --bg-soft: #f2ebe1;
+      --card: #ffffff;
+      --card-border: #e7dccb;
+      --ink: #2a2117;
+      --ink-dim: #5c503f;
+      --ink-faint: #8a7c6b;
+      --accent: #c63a1f;
+      --accent-2: #a82e17;
+      --accent-ink: #ffffff;
+      --danger: #d13a1f;
+      --safe: #1f8a54;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1100px 600px at 85% -10%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%),
+      radial-gradient(900px 500px at -10% 20%, color-mix(in srgb, var(--accent-2) 8%, transparent), transparent 55%),
+      var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    font-size: 18px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--accent-2); text-decoration-color: color-mix(in srgb, var(--accent-2) 40%, transparent); text-underline-offset: 3px; }
+  a:hover { text-decoration-color: var(--accent-2); }
+
+  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; letter-spacing: -0.01em; }
+
+  /* ---------- top progress bar ---------- */
+  #progress {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+    background: linear-gradient(90deg, var(--accent-2), var(--accent));
+    z-index: 60;
+    transition: width 80ms linear;
+    box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+
+  /* ---------- theme toggle ---------- */
+  .theme-toggle {
+    position: fixed; top: 16px; right: 16px; z-index: 60;
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--card); border: 1px solid var(--card-border);
+    color: var(--ink-dim); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .theme-toggle:hover { color: var(--accent-2); border-color: var(--accent); }
+  .theme-toggle svg { width: 18px; height: 18px; }
+
+  /* ---------- layout shell ---------- */
+  .shell {
+    max-width: 1180px; margin: 0 auto; padding: 0 24px;
+    display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px;
+  }
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- route strip (desktop side nav) ---------- */
+  .route {
+    position: sticky; top: 28px; align-self: start;
+    display: flex; flex-direction: column; gap: 2px;
+    padding: 18px 0 18px 4px;
+    max-height: calc(100vh - 56px);
+  }
+  @media (max-width: 900px) { .route { display: none; } }
+
+  .route-title {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--ink-faint); margin: 0 0 10px 18px;
+  }
+  .route a {
+    position: relative; display: flex; align-items: baseline; gap: 10px;
+    padding: 7px 10px 7px 18px; border-radius: 8px;
+    color: var(--ink-dim); text-decoration: none; font-size: 14.5px;
+    border-left: 2px solid var(--card-border);
+    transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
+  }
+  .route a .t { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 12px; color: var(--ink-faint); flex-shrink: 0; }
+  .route a:hover { color: var(--ink); background: color-mix(in srgb, var(--sektion-farbe, var(--accent)) 8%, transparent); }
+  .route a.active {
+    color: var(--ink); font-weight: 600;
+    border-left-color: var(--sektion-farbe, var(--accent));
+    background: color-mix(in srgb, var(--sektion-farbe, var(--accent)) 12%, transparent);
+  }
+  .route a.active .t { color: var(--sektion-farbe, var(--accent)); }
+
+  /* ---------- mobile chip nav ---------- */
+  .chipnav {
+    display: none;
+    position: sticky; top: 0; z-index: 40;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--card-border);
+    padding: 10px 16px; margin: 0 -16px 8px;
+    overflow-x: auto; white-space: nowrap;
+    gap: 8px;
+  }
+  @media (max-width: 900px) { .chipnav { display: flex; } }
+  .chipnav a {
+    display: inline-block; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--card-border); color: var(--ink-dim);
+    text-decoration: none; font-size: 13px; flex-shrink: 0;
+  }
+  .chipnav a.active { border-color: var(--accent); color: var(--ink); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+
+  main { min-width: 0; padding-bottom: 100px; }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 72px 0 40px; max-width: var(--max); }
+  @media (max-width: 900px) { .hero { padding-top: 20px; } }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent-2); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--card-border));
+    padding: 6px 12px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+  .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--safe); box-shadow: 0 0 8px var(--safe); }
+
+  .hero h1 {
+    font-size: clamp(2.3rem, 5vw, 3.4rem); line-height: 1.05; margin: 20px 0 18px; font-weight: 800;
+  }
+  .hero h1 em {
+    font-style: normal; color: var(--accent);
+    background: linear-gradient(180deg, transparent 62%, color-mix(in srgb, var(--accent) 35%, transparent) 62%);
+  }
+  .hero .lede { font-size: 1.15rem; color: var(--ink-dim); max-width: 58ch; }
+
+  .hero-meta {
+    margin-top: 26px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 20px; border-radius: 999px; font-weight: 700; font-size: 15px;
+    text-decoration: none; border: 1px solid transparent; cursor: pointer;
+    font-family: var(--font-body);
+  }
+  .btn-primary { background: linear-gradient(180deg, var(--accent-2), var(--accent)); color: var(--accent-ink); box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--accent) 70%, transparent); }
+  .btn-primary:hover { filter: brightness(1.06); }
+  .btn-ghost { background: transparent; color: var(--ink-dim); border-color: var(--card-border); }
+  .btn-ghost:hover { color: var(--ink); border-color: var(--accent); }
+
+  .source-line { color: var(--ink-faint); font-size: 14px; margin-top: 14px; }
+  .source-line a { color: var(--ink-dim); }
+
+  /* ---------- kennzahlen-leiste (optionaler Baustein, siehe .gauge-wrap unten) ---------- */
+  .gauge-wrap { max-width: var(--max); margin: 8px 0 56px; }
+  .gauge {
+    display: flex; align-items: stretch; gap: 0; border: 1px solid var(--card-border);
+    border-radius: var(--radius); overflow: hidden; background: var(--card);
+  }
+  .gauge > div {
+    flex: 1; padding: 16px 18px; position: relative;
+  }
+  .gauge > div + div { border-left: 1px dashed var(--card-border); }
+  .gauge .k { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-faint); }
+  .gauge .v { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; margin-top: 4px; }
+  @media (max-width: 620px) { .gauge { flex-wrap: wrap; } .gauge > div { flex: 1 1 50%; } .gauge > div:nth-child(2) { border-left: 1px dashed var(--card-border);} }
+
+  /* ---------- sections ---------- */
+  section.chapter {
+    max-width: var(--max);
+    margin: 0 0 64px;
+    scroll-margin-top: 24px;
+  }
+
+  /*
+    Kein Icon vor der Kapitel-Überschrift (feste Design-Regel) — die Abschnitts-
+    Farbe (Kicker + linker Rahmen + getönter Hintergrund von .chapter-body) markiert
+    den Block, kein Symbol.
+  */
+  .chapter-kicker {
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--sektion-farbe); margin: 0 0 8px;
+    display: flex; gap: 10px; align-items: center;
+  }
+  .chapter-kicker a { color: inherit; text-decoration: none; border-bottom: 1px dotted currentColor; }
+  .chapter-kicker a:hover { opacity: 0.75; }
+
+  .chapter h2 { font-size: 1.7rem; margin: 0 0 18px; font-weight: 800; }
+
+  .chapter-body {
+    background: color-mix(in srgb, var(--sektion-farbe) 6%, var(--card));
+    border-left: 3px solid var(--sektion-farbe);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 26px 28px;
+    border-top: 1px solid var(--card-border);
+    border-right: 1px solid var(--card-border);
+    border-bottom: 1px solid var(--card-border);
+  }
+  .chapter-body p { margin: 0 0 14px; color: var(--ink); }
+  .chapter-body p:last-child { margin-bottom: 0; }
+  .chapter-body strong { color: var(--ink); }
+  .chapter-body code {
+    font-family: var(--font-mono); font-size: 0.9em; background: color-mix(in srgb, var(--sektion-farbe) 16%, transparent);
+    padding: 2px 6px; border-radius: 5px; color: var(--ink);
+  }
+  .chapter-body ul, .chapter-body ol { margin: 10px 0 14px; padding-left: 22px; }
+  .chapter-body li { margin-bottom: 8px; }
+
+  .tldr {
+    margin-top: 16px; padding-top: 14px; border-top: 1px dashed color-mix(in srgb, var(--sektion-farbe) 40%, var(--card-border));
+    font-size: 15px; color: var(--ink-dim);
+  }
+  .tldr b { color: var(--sektion-farbe); font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; margin-right: 8px; }
+
+  /* ---------- analogie-kasten (optionaler Baustein) ---------- */
+  .analogie {
+    margin: 18px 0 0; padding: 16px 18px;
+    border: 1.5px dashed color-mix(in srgb, var(--sektion-farbe) 55%, var(--card-border));
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--sektion-farbe) 5%, transparent);
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .analogie .sign {
+    flex-shrink: 0; width: 34px; height: 34px; border-radius: 8px;
+    border: 2px solid var(--sektion-farbe); color: var(--sektion-farbe);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-weight: 800; font-size: 14px;
+  }
+  .analogie p { margin: 0; font-size: 15px; color: var(--ink-dim); }
+  .analogie b { color: var(--ink); }
+
+  /* ---------- vergleichs-karten (optionaler Baustein, z.B. A vs. B) ---------- */
+  .versus { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: stretch; margin: 20px 0 0; }
+  @media (max-width: 560px) { .versus { grid-template-columns: 1fr; } .versus .vs { display: none; } }
+  .versus .card {
+    border: 1px solid var(--card-border); border-radius: var(--radius-sm); padding: 16px 18px; background: var(--bg-soft);
+  }
+  .versus .card h4 { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.05rem; }
+  .versus .card p { margin: 0; font-size: 14px; color: var(--ink-dim); }
+  .versus .vs { align-self: center; font-family: var(--font-mono); color: var(--ink-faint); font-size: 13px; }
+  .versus .card.highlight { border-color: color-mix(in srgb, var(--sektion-farbe) 45%, var(--card-border)); }
+  .versus .card.highlight h4 { color: var(--sektion-farbe); }
+
+  /* ---------- stufen-leiste (optionaler Baustein, z.B. Stufen/Level) ---------- */
+  .levels { margin: 20px 0 0; }
+  .levels-track { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--bg-soft); border: 1px solid var(--card-border); }
+  .levels-track div { flex: 1; }
+  .levels-track .l1 { background: var(--safe); }
+  .levels-track .l2 { background: var(--accent-2); }
+  .levels-track .l3 { background: var(--danger); }
+  .levels-labels { display: flex; margin-top: 10px; gap: 10px; }
+  .levels-labels > div { flex: 1; font-size: 13px; }
+  .levels-labels .name { font-weight: 700; color: var(--ink); display: block; margin-bottom: 2px; }
+  .levels-labels .desc { color: var(--ink-faint); font-size: 12.5px; }
+
+  /* ---------- glossar (optionaler Baustein, nur wenn Fachbegriffe es hergeben) ---------- */
+  .glossary-table { max-width: var(--max); margin: 0 0 64px; }
+  .glossary-table .scroll { overflow-x: auto; border: 1px solid var(--card-border); border-radius: var(--radius); }
+  table.gloss { width: 100%; border-collapse: collapse; min-width: 560px; }
+  table.gloss th {
+    text-align: left; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--ink-faint); padding: 12px 16px; border-bottom: 1px solid var(--card-border); background: var(--bg-soft);
+  }
+  table.gloss td { padding: 14px 16px; border-bottom: 1px solid var(--card-border); vertical-align: top; font-size: 14.5px; }
+  table.gloss tr:last-child td { border-bottom: none; }
+  table.gloss td.term { font-weight: 700; white-space: nowrap; }
+  table.gloss td.ebene { color: var(--ink-faint); font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; }
+  table.gloss tr:hover td { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+
+  /* ---------- footer ---------- */
+  footer {
+    max-width: var(--max); padding-top: 32px; border-top: 1px solid var(--card-border);
+    color: var(--ink-faint); font-size: 13.5px; line-height: 1.7;
+  }
+  footer a { color: var(--ink-dim); }
+  footer .credit { margin-top: 18px; }
+
+  .section-label { max-width: var(--max); margin: 0 0 20px; }
+  .section-label h3 {
+    font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--ink-faint); margin: 0;
+  }
+  /* ---------- Einstellungs-Tabellen (gleiches Aussehen wie das Glossar) ---------- */
+  .tab-wrap { margin: 18px 0 8px; overflow-x: auto; border: 1px solid var(--card-border); border-radius: var(--radius-sm); background: var(--card); }
+  table.einst { width: 100%; border-collapse: collapse; min-width: 560px; }
+  table.einst th {
+    text-align: left; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--ink-faint); padding: 11px 14px; border-bottom: 1px solid var(--card-border); background: var(--bg-soft);
+  }
+  table.einst td { padding: 11px 14px; border-bottom: 1px solid var(--card-border); vertical-align: top; font-size: 15px; }
+  table.einst tr:last-child td { border-bottom: none; }
+  table.einst td.feld { font-weight: 700; }
+  table.einst td.feld small { display: block; font-weight: 400; color: var(--ink-faint); font-family: var(--font-mono); font-size: 12px; margin-top: 2px; }
+  table.einst td.wert { font-family: var(--font-mono); font-weight: 700; color: var(--sektion-farbe, var(--accent)); white-space: nowrap; }
+  table.einst td.std { font-family: var(--font-mono); color: var(--ink-faint); white-space: nowrap; }
+  @media (max-width: 620px) {
+    table.einst { min-width: 0; }
+    table.einst th, table.einst td { padding: 9px 10px; font-size: 14px; }
+    table.einst td.wert, table.einst td.std { white-space: normal; }
+    .chapter-body { padding: 20px 16px; }
+    .chapter-body .pfad { white-space: normal; }
+    .chapter-body code, .quellen code { overflow-wrap: anywhere; }
+  }
+
+  /* ---------- Schritt-Liste ---------- */
+  ol.schritte { counter-reset: schritt; list-style: none; padding-left: 0 !important; margin: 14px 0; }
+  ol.schritte > li { counter-increment: schritt; position: relative; padding-left: 44px; margin-bottom: 14px; }
+  ol.schritte > li::before {
+    content: counter(schritt); position: absolute; left: 0; top: 0;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: color-mix(in srgb, var(--sektion-farbe) 22%, transparent);
+    border: 1.5px solid var(--sektion-farbe); color: var(--ink);
+    font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ---------- Menüpfad und Kennzeichnung "unsicher" ---------- */
+  .pfad { font-family: var(--font-mono); font-size: 0.88em; padding: 2px 8px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--sektion-farbe) 45%, var(--card-border)); background: color-mix(in srgb, var(--sektion-farbe) 10%, transparent); white-space: nowrap; }
+  .pill { display: inline-block; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; padding: 2px 10px; border-radius: 999px; vertical-align: 2px; white-space: nowrap; }
+  .pill.unsicher { color: #e6a417; border: 1px solid color-mix(in srgb, #e6a417 55%, transparent); background: color-mix(in srgb, #e6a417 12%, transparent); }
+  .pill.belegt { color: var(--safe); border: 1px solid color-mix(in srgb, var(--safe) 55%, transparent); background: color-mix(in srgb, var(--safe) 12%, transparent); }
+  :root[data-theme="light"] .pill.unsicher { color: #9a6a00; }
+  .legende { font-size: 14px; color: var(--ink-dim); margin-top: 6px; }
+
+  .quellen { max-width: var(--max); margin: 0 0 64px; }
+  .quellen ol { padding-left: 22px; color: var(--ink-dim); font-size: 15px; }
+  .quellen li { margin-bottom: 10px; }
+  .quellen li span { color: var(--ink-faint); font-size: 13.5px; }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<button class="theme-toggle" id="themeToggle" title="Hell/Dunkel umschalten" aria-label="Hell/Dunkel umschalten">
+  <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+</button>
+
+<div class="shell">
+  <nav class="route" aria-label="Kapitel">
+    <div class="route-title">Route</div>
+    <a href="#idee" data-color="#ff6a4d"><span class="t">1</span><span>Die Idee</span></a>
+    <a href="#warum" data-color="#ff8a6b"><span class="t">2</span><span>Warum es klappt</span></a>
+    <a href="#paare" data-color="#f05a3c"><span class="t">3</span><span>Materialpaare</span></a>
+    <a href="#einstellungen" data-color="#ff7f5c"><span class="t">4</span><span>Einstellungen Schritt für Schritt</span></a>
+    <a href="#filament" data-color="#e8573f"><span class="t">5</span><span>Filament-Profile</span></a>
+    <a href="#spuelen" data-color="#ff9a80"><span class="t">6</span><span>Spülen, Zeit, X2D</span></a>
+    <a href="#fehler" data-color="#ff6a4d"><span class="t">7</span><span>Typische Fehler</span></a>
+    <a href="#grenzen" data-color="#ff8a6b"><span class="t">8</span><span>Grenzen</span></a>
+    <a href="#rezept" data-color="#f05a3c"><span class="t">9</span><span>Kurzrezept</span></a>
+    <a href="#glossar" data-color="#ff9a80"><span class="t">＋</span><span>Glossar</span></a>
+    <a href="#quellen" data-color="#ff9a80"><span class="t">＋</span><span>Quellen</span></a>
+  </nav>
+
+  <main>
+    <div class="chipnav" id="chipnav">
+      <a href="#idee">Idee</a>
+      <a href="#warum">Warum</a>
+      <a href="#paare">Paare</a>
+      <a href="#einstellungen">Einstellungen</a>
+      <a href="#filament">Filament</a>
+      <a href="#spuelen">Spülen</a>
+      <a href="#fehler">Fehler</a>
+      <a href="#grenzen">Grenzen</a>
+      <a href="#rezept">Rezept</a>
+      <a href="#glossar">Glossar</a>
+      <a href="#quellen">Quellen</a>
+    </div>
+
+    <div class="hero">
+      <span class="eyebrow"><span class="dot"></span> Lernseite · Companion zum Video</span>
+      <h1>PLA + PETG: <em>saubere Unterseiten</em> mit fremdem Support-Interface</h1>
+      <p class="lede">
+        Nur die obersten Support-Schichten direkt unter dem Bauteil werden im anderen Material gedruckt –
+        PETG unter PLA oder PLA unter PETG. Die beiden Kunststoffe haften kaum aneinander, darum darf der
+        Luftspalt auf null. Ergebnis: Stützen lösen sich fast von selbst, die Unterseite sieht aus wie ohne Support gedruckt.
+        Schwerpunkt dieser Seite: <strong>wo genau was in Bambu Studio einzustellen ist</strong>.
+      </p>
+      <div class="hero-meta">
+        <a class="btn btn-primary" href="https://www.youtube.com/shorts/BcThTTqkzMo" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          Original-Video ansehen
+        </a>
+        <a class="btn btn-ghost" href="#einstellungen">Direkt zu den Einstellungen</a>
+      </div>
+      <p class="source-line">
+        Ausgangspunkt: „PLA + PETG Trick: Perfekte Support-Oberflächen beim 3D-Druck!“ ·
+        <a href="https://www.youtube.com/@Manbo3D" target="_blank" rel="noopener">Manbo (@Manbo3D)</a> · YouTube Short, 16.07.2026 ·
+        ergänzt um Bambu-Wiki, Foren und die deutschen Feldnamen aus Bambu Studio 02.09
+      </p>
+    </div>
+
+    <div class="gauge-wrap">
+      <div class="gauge">
+        <div><div class="k">Oberer Z-Abstand</div><div class="v">0 mm</div></div>
+        <div><div class="k">Interface-Schichten</div><div class="v">3</div></div>
+        <div><div class="k">Interface-Abstand</div><div class="v">0 mm</div></div>
+      </div>
+      <p class="legende">
+        Kennzeichnung auf dieser Seite:
+        <span class="pill belegt">belegt</span> = Feldname/Wert aus Bambu-Wiki-Screenshot oder der deutschen Übersetzungsdatei von Bambu Studio 02.09 ·
+        <span class="pill unsicher">unsicher</span> = nur aus Forum/Guide oder nicht selbst nachgeprüft.
+      </p>
+    </div>
+
+    <!-- 1 -->
+    <section class="chapter" id="idee" style="--sektion-farbe:#ff6a4d">
+      <div class="chapter-kicker">Einleitung · aus dem Video</div>
+      <h2>Die Idee: nur die Kontaktschicht wechselt das Material</h2>
+      <div class="chapter-body">
+        <p>
+          Normale Stützen lassen einen <strong>kleinen Luftspalt</strong> zwischen Support und Bauteil (in Bambu Studio
+          standardmäßig 0,2 mm). So bekommt man sie ab, aber die Unterseite wird rau und streifig.
+        </p>
+        <p>
+          Der Trick aus dem Short: Bauteil <em>und</em> der Großteil der Stützen werden z. B. in PLA gedruckt.
+          Nur die <strong>zwei bis drei Schnittstellen-Schichten</strong> direkt unter dem Bauteil kommen aus PETG.
+          Weil PLA und PETG sich kaum verbinden, kann der Luftspalt weg – in der Vorschau sieht man, dass die
+          Schnittstelle direkt ans Bauteil gedruckt wird.
+        </p>
+        <p>
+          Im Video reicht dafür ein einziges Feld: im Bereich <span class="pfad">Stützen</span> weiter unten bei
+          <span class="pfad">Stütz-/Floß Schnittstelle</span> statt „Standard“ die PETG-Spule wählen – „den Rest übernimmt
+          der Slicer automatisch“. Das stimmt im Großen und Ganzen; welche Werte dabei umspringen und was man
+          zusätzlich prüfen sollte, steht in Kapitel 4.
+        </p>
+        <p>
+          Voraussetzung: ein Drucker, der zwei Materialien in einem Druck kann – AMS, Werkzeugwechsler oder
+          Zwei-Düsen-Drucker wie dein X2D.
+        </p>
+        <div class="tldr"><b>Kurz gesagt</b>Bauteil und Stützen-Körper in Material A, nur die Kontaktschichten in Material B – dann darf der Spalt auf 0.</div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="chapter" id="warum" style="--sektion-farbe:#ff8a6b">
+      <div class="chapter-kicker">Grundlagen</div>
+      <h2>Warum es klappt: Spalt gegen Haftung</h2>
+      <div class="chapter-body">
+        <p>
+          Bambu teilt Stützen in zwei Teile: die <strong>Basis</strong> (der eigentliche Stützkörper) und die
+          <strong>Schnittstelle</strong> (Interface) – die dichten Schichten, die das Bauteil berühren. Beide dürfen
+          laut Wiki ein anderes Filament haben als das Objekt.
+        </p>
+        <p>
+          Mit dem gleichen Material muss man immer abwägen: kleiner Spalt = schöne Fläche, aber Stütze klebt fest;
+          großer Spalt = leicht ab, aber hässlich. Das Wiki rät bei gleichem Material ausdrücklich <em>nicht</em> zu 0,
+          sondern zu etwa 0,2 mm. Mit einem Material, das schlecht haftet, fällt dieser Kompromiss weg.
+        </p>
+        <div class="tab-wrap">
+          <table class="einst">
+            <thead><tr><th>Oberer Z-Abstand</th><th>größer</th><th>kleiner</th></tr></thead>
+            <tbody>
+              <tr><td class="feld">Stütze entfernen</td><td>leichter</td><td>schwerer</td></tr>
+              <tr><td class="feld">Qualität der Unterseite</td><td>schlechter</td><td>besser</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Laut Wiki hängt eine Fläche erst dann <strong>gar nicht mehr durch</strong>, wenn genug obere
+          Schnittstellenschichten da sind (3 ergeben eine „stabile, flache Plattform“) <em>und</em> der obere Z-Abstand 0 ist.
+        </p>
+        <div class="analogie">
+          <div class="sign">?</div>
+          <p><b>Wie Backpapier:</b> Der Teig liegt satt auf dem Blech und bekommt eine glatte Unterseite – löst sich aber,
+          weil das Papier nicht mit ihm verklebt. Das PETG-Interface ist das Backpapier unter dem PLA-Teil.</p>
+        </div>
+        <div class="tldr"><b>Kurz gesagt</b>Der Spalt ist nur ein Notbehelf gegen Verkleben – fehlt die Haftung, braucht man ihn nicht.</div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="chapter" id="paare" style="--sektion-farbe:#f05a3c">
+      <div class="chapter-kicker">Was mit was</div>
+      <h2>Welche Materialpaare funktionieren</h2>
+      <div class="chapter-body">
+        <p>Bambu hat für PLA ↔ PETG einen eigenen Wiki-Leitfaden mit zwei Szenarien:</p>
+        <div class="versus">
+          <div class="card highlight">
+            <h4>Szenario B: PLA-Teil, PETG-Interface</h4>
+            <p>Der Fall aus dem Video. PETG verträgt die Betttemperatur für PLA und löst sich trotzdem sauber.
+            In Foren die häufiger genutzte Richtung, mehrere Nutzer berichten von guten Ergebnissen.</p>
+          </div>
+          <div class="vs">oder</div>
+          <div class="card highlight">
+            <h4>Szenario A: PETG-Teil, PLA-Interface</h4>
+            <p>Laut Wiki und Core-Electronics-Test besonders sauber („PLA druckt einfach sauber“). Aber: auf einer Düse
+            kann PLA nach dem heißen PETG eher verstopfen (Forum).</p>
+          </div>
+        </div>
+        <p style="margin-top:18px"><strong>Gilt laut Bambu-Wiki nur für:</strong> Bambu PLA Basic sowie Bambu PETG HF und PETG Basic.
+          Ausdrücklich <em>nicht</em> abgedeckt: PLA Matte, PLA Silk, PLA-CF, PETG Translucent, PETG-CF, PETG Matte und alle
+          Fremdfilamente. Andere Filamente können gehen, sind aber Ausprobieren.</p>
+        <p><strong>Fertige Stützfilamente</strong> als Alternative (Wiki-Tabelle):</p>
+        <ul>
+          <li><strong>Bambu Support for PLA</strong> – für PLA, PLA-CF. Nimmt kaum Feuchtigkeit auf.</li>
+          <li><strong>Bambu Support for PLA/PETG</strong> – passt zu PLA <em>und</em> PETG, also die Universallösung für beide Richtungen.</li>
+          <li><strong>PVA</strong> – wasserlöslich, für innenliegende Stützen; zieht stark Feuchtigkeit.</li>
+        </ul>
+        <p>
+          <strong>Warnung aus dem Wiki:</strong> Keine unpassenden Paare – z. B. Support for PLA unter ABS/ASA/PC.
+          Die Temperaturen passen nicht zusammen, Extruder oder Düse können verstopfen.
+        </p>
+        <div class="tldr"><b>Kurz gesagt</b>PLA Basic und PETG HF/Basic stützen sich gegenseitig; wer es bequemer will, nimmt „Support for PLA/PETG“.</div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="chapter" id="einstellungen" style="--sektion-farbe:#ff7f5c">
+      <div class="chapter-kicker">Kernstück · Bambu Studio 02.09</div>
+      <h2>Die Einstellungen Schritt für Schritt</h2>
+      <div class="chapter-body">
+        <p>
+          Grundlage: zwei Screenshots aus dem Bambu-Wiki – aufgenommen mit genau deinem Profil
+          <code>0.20mm Standard @BBL X2D</code>. Die deutschen Feldnamen stammen aus der Übersetzungsdatei deiner installierten
+          Bambu Studio (Version 02.09.02.65), auf Englisch steht der Name jeweils klein darunter.
+        </p>
+        <ol class="schritte">
+          <li><strong>Filamente zuordnen.</strong> Links in der Filament-Liste müssen beide Materialien stehen, z. B.
+            <code>1</code> = PLA, <code>2</code> = PETG. Beim X2D legst du hier auch fest, welche Spule an welche Düse geht.
+            Die Nummern brauchst du in Schritt 4.</li>
+          <li><strong>Erweiterte Ansicht einschalten:</strong> oben im Prozess-Bereich den Schalter
+            <span class="pfad">Erweitert</span> <small>(Advanced)</small> an. Sonst fehlen die Z-Abstände. <span class="pill belegt">belegt</span></li>
+          <li><strong>Reiter öffnen:</strong> <span class="pfad">Prozess → Stützen</span> <small>(Process → Support)</small>
+            und <span class="pfad">Stützstrukturen aktivieren</span> anhaken. Typ z. B. <span class="pfad">Baum (auto)</span>. <span class="pill belegt">belegt</span></li>
+          <li><strong>Filament für die Stützen wählen</strong> (Gruppe „Filament for Supports“ – deutscher Gruppenname
+            nicht in der Übersetzung gefunden <span class="pill unsicher">unsicher</span>):
+            <ul>
+              <li><span class="pfad">Stütz-/Floßbasis</span> → das Material des Bauteils</li>
+              <li><span class="pfad">Stütz-/Floß Schnittstelle</span> → das <strong>andere</strong> Material</li>
+            </ul>
+            Bambu Studio fragt dann mit dem Hinweis „Wenn Stützmaterial für die Stützstruktur-Schnittstelle verwendet wird, empfehlen wir die
+            folgenden Einstellungen“ – übernehmen. <span class="pill belegt">belegt</span> (Text aus der Übersetzungsdatei)</li>
+          <li><strong>Werte im Abschnitt <span class="pfad">Erweitert</span> prüfen</strong> und notfalls von Hand setzen (Tabelle unten).
+            Ob der Dialog bei PLA/PETG wirklich alles umstellt, ist nicht sicher – für ABS/ASA sagt das Wiki ausdrücklich, dass
+            nichts automatisch passiert.</li>
+          <li><strong>Vorschau kontrollieren:</strong> Nach dem Slicen <span class="pfad">Vorschau</span> → die Schnittstellen-Schichten
+            müssen in der zweiten Filamentfarbe direkt am Bauteil liegen, ohne Luftspalt (genau so zeigt es das Video).</li>
+        </ol>
+
+        <div class="tab-wrap">
+          <table class="einst">
+            <thead><tr><th>Feld in Bambu Studio</th><th>Standard</th><th>Für den Trick</th></tr></thead>
+            <tbody>
+              <tr><td class="feld">Stütz-/Floßbasis<small>Support/raft base</small></td><td class="std">Standard</td><td class="wert">Bauteil-Material</td></tr>
+              <tr><td class="feld">Stütz-/Floß Schnittstelle<small>Support/raft interface</small></td><td class="std">Standard</td><td class="wert">anderes Material</td></tr>
+              <tr><td class="feld">Oberer Z-Abstand<small>Top Z distance</small></td><td class="std">0,2 mm</td><td class="wert">0 mm</td></tr>
+              <tr><td class="feld">Unterer Z-Abstand<small>Bottom Z distance</small></td><td class="std">0,2 mm</td><td class="wert">0 mm</td></tr>
+              <tr><td class="feld">Basismuster<small>Base pattern</small></td><td class="std">Standard</td><td class="wert">Geradlinig</td></tr>
+              <tr><td class="feld">Obere Schnittstellschichten<small>Top interface layers</small></td><td class="std">2</td><td class="wert">3</td></tr>
+              <tr><td class="feld">Schnittstellenmuster<small>Interface pattern</small></td><td class="std">Standard</td><td class="wert">Geradlinig</td></tr>
+              <tr><td class="feld">Oberer Schnittstellabstand<small>Top interface spacing</small></td><td class="std">0,5 mm</td><td class="wert">0 mm</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="legende">
+          „Für den Trick“: exakt die markierten Werte aus beiden Wiki-Screenshots (PETG unter PLA und PLA unter PETG sind gleich eingestellt).
+          „Standard“: aus dem Bambu-Grundprofil <code>fdm_process_common.json</code> deiner Installation.
+          <span class="pill belegt">belegt</span>
+        </p>
+
+        <p style="margin-top:16px"><strong>Was die Werte bedeuten:</strong></p>
+        <ul>
+          <li><strong>Oberer Schnittstellabstand 0</strong> = die Schnittstelle wird <em>massiv</em> gedruckt, keine Lücken zwischen den Linien.
+            (Erst damit lässt sich auch <span class="pfad">Stützglättung</span> einschalten.)</li>
+          <li><strong>Unterer Z-Abstand 0</strong> ist nur wichtig, wenn Stützen auf dem Bauteil stehen statt auf der Platte.</li>
+          <li><strong>3 statt 2 obere Schichten</strong>: genug Fläche, damit nichts durchhängt; das Video spricht von „zwei bis drei“.</li>
+        </ul>
+
+        <p><strong>Weitere Felder, die in Guides empfohlen werden</strong> <span class="pill unsicher">unsicher</span></p>
+        <ul>
+          <li><span class="pfad">Vermeiden Sie das Schnittstellenfilament für die Basis</span> <small>(Avoid interface filament for base)</small> einschalten –
+            damit das Interface-Material nicht in die Basis wandert (BambuHub). Das Feld gibt es sicher, wo es im Reiter liegt, habe ich nicht nachgeprüft.</li>
+          <li>Forum-Kniff: erst <strong>„Support for PLA“</strong> als Schnittstelle wählen, damit der Dialog alle Werte umstellt, danach auf PETG umschalten.</li>
+          <li>Bei gewölbten Unterseiten haben Tester den <span class="pfad">Schwellenwinkel</span> von 30° auf 40–50° und die PETG-Schichten auf 4–5 erhöht –
+            mit nur kleinen Verbesserungen (Core Electronics).</li>
+        </ul>
+        <div class="tldr"><b>Kurz gesagt</b>Prozess → Stützen: Basis = Bauteil-Material, Schnittstelle = anderes Material, Z-Abstände 0, 3 obere Schichten, Schnittstellabstand 0.</div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="chapter" id="filament" style="--sektion-farbe:#e8573f">
+      <div class="chapter-kicker">Filament-Profile</div>
+      <h2>Temperaturen und Filament-Profile</h2>
+      <div class="chapter-body">
+        <p>Der Wiki-Leitfaden ändert nicht nur die Stützen, sondern auch die Filament-Profile:</p>
+        <div class="tab-wrap">
+          <table class="einst">
+            <thead><tr><th>Filament</th><th>Düse</th><th>Bett</th></tr></thead>
+            <tbody>
+              <tr><td class="feld">PLA Basic (Bauteil oder Stütze)</td><td class="wert">230 °C alle Schichten</td><td class="std">60 °C</td></tr>
+              <tr><td class="feld">PETG HF als Stütze</td><td class="wert">265 °C alle Schichten</td><td class="std">60 °C</td></tr>
+              <tr><td class="feld">PETG Basic als Stütze</td><td class="wert">Standard</td><td class="std">60 °C</td></tr>
+              <tr><td class="feld">PETG HF/Basic als Bauteil</td><td class="wert">Standard</td><td class="std">60 °C</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><strong>PETG als Stütze:</strong> <span class="pfad">Maximale Volumengeschwindigkeit</span> auf <strong>10 mm³/s</strong> setzen. <span class="pill belegt">belegt</span></li>
+          <li><strong>Druckplatte:</strong> Smooth PEI oder Textured PEI.</li>
+          <li><strong>Geschlossene Drucker</strong> (das Wiki nennt X1, P1S, P2S): Tür und/oder Deckel öffnen, damit es für PLA nicht zu warm wird.
+            Für den X2D sagt der Leitfaden nichts ausdrücklich <span class="pill unsicher">unsicher</span> – bei PLA im Bauraum ist offen meist die sichere Wahl.</li>
+          <li><strong>Beide Spulen trocknen.</strong> Feuchtes PETG führt zu Fäden, Klecksen und schwarzen Punkten in der PLA-Fläche.</li>
+          <li><strong>0,2-mm-Düse:</strong> Linienbreite erhöhen, sonst droht Filamentsalat (Wiki).</li>
+        </ul>
+        <p>
+          <strong>Wo:</strong> laut Wiki über die Optionen des Filaments → <span class="pfad">Bearbeiten</span> → Reiter Filament. Bei Zwei-Düsen-Druckern
+          wählst du dort zuerst die Düse (Wiki-Bild: „Haupt“- bzw. „Neben“-Extruder), dann die Temperatur. Zum Schluss als eigenes Profil speichern.
+          Die genauen deutschen Knopfnamen dieses Wegs habe ich nicht nachgeprüft <span class="pill unsicher">unsicher</span>.
+        </p>
+        <p>
+          <strong>Abkürzung:</strong> Das Wiki bietet fertige <code>.3mf</code>-Vorlagen an („PETG HF supports PLA Basic“ usw.) – STL hineinladen, alles ist eingestellt.
+        </p>
+        <div class="tldr"><b>Kurz gesagt</b>PLA 230 °C, PETG HF 265 °C, Bett 60 °C, PETG-Stütze max. 10 mm³/s, Filament trocken – oder gleich die Wiki-Vorlage laden.</div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="chapter" id="spuelen" style="--sektion-farbe:#ff9a80">
+      <div class="chapter-kicker">Kosten des Tricks</div>
+      <h2>Spülen, Druckzeit und der X2D-Vorteil</h2>
+      <div class="chapter-body">
+        <p>
+          Jeder Materialwechsel kostet Zeit und Spülmaterial (<span class="pfad">Reinigungsturm</span>, <span class="pfad">Reinigungsvolumen</span>).
+          Darum nur das Interface im zweiten Material – das ist der Kern der Sparsamkeit.
+        </p>
+        <p><strong>Zahlen aus den Quellen:</strong></p>
+        <ul>
+          <li><strong>Wiki (Zwei-Düsen-Drucker, PETG-Teil):</strong> ganze Stütze in PLA = 5 h 3 min. Nur das Interface in PLA spart
+            1 h 20 min und etwa die Hälfte des Materials im Reinigungsturm.</li>
+          <li><strong>Core Electronics, eine Düse + AMS:</strong> flache Münze ≈ 2–3 g mehr Abfall und ≈ 8 min länger;
+            gewölbte Teile 30 % bis dreifache Druckzeit.</li>
+          <li><strong>Core Electronics, zwei Düsen:</strong> etwa gleiche Zeit und gleicher Materialverbrauch wie normale Stützen.</li>
+        </ul>
+        <p>
+          <strong>Dein X2D</strong> hat zwei Düsen (im Bambu-Profil ist eine als Direktantrieb, die andere als Bowden hinterlegt). Bambu Studio enthält sogar die Meldung
+          „Wenn ABS/ASA/PETG HF mit dem rechten Extruder verwendet wird, kann es nur als Stützmaterial verwendet werden.“
+          <span class="pill belegt">belegt</span> Daraus folgt (meine Deutung <span class="pill unsicher">unsicher</span>):
+          PLA-Bauteil auf der linken Düse, PETG HF als Interface auf der rechten – das passt genau zu diesem Trick und spart das Hin- und Herspülen einer Einzeldüse.
+        </p>
+        <p><strong>Einzeldüse mit AMS:</strong> Hier ist das Spülvolumen der wichtigste Hebel. Forumsberichte:</p>
+        <ul>
+          <li>PLA zog beim Entfernen am Interface mit ab → <strong>Spülvolumen auf 900</strong> in beide Richtungen behob es.</li>
+          <li>Für belastete Bauteile meldet ein Nutzer, dass erst ab etwa <strong>1200</strong> kein Stützmaterial mehr im Bauteil steckte.</li>
+          <li>BambuHub empfiehlt außerdem: <span class="pfad">Düse in der Stützstruktur des Objekts reinigen</span> und
+            <span class="pfad">Düse in der Füllung des Objekts reinigen</span> <strong>aus</strong> – damit kein Mischmaterial an falscher Stelle landet.
+            <span class="pill unsicher">unsicher</span> (Quelle Guide, Ort im Menü nicht geprüft)</li>
+        </ul>
+        <div class="tldr"><b>Kurz gesagt</b>Auf dem X2D kostet der Trick kaum etwas; auf einer Einzeldüse viel Spülen einplanen (Richtwert 900+).</div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="chapter" id="fehler" style="--sektion-farbe:#ff6a4d">
+      <div class="chapter-kicker">Fehlersuche</div>
+      <h2>Typische Fehler und was hilft</h2>
+      <div class="chapter-body">
+        <div class="tab-wrap">
+          <table class="einst">
+            <thead><tr><th>Problem</th><th>Wahrscheinliche Ursache</th><th>Abhilfe</th></tr></thead>
+            <tbody>
+              <tr><td class="feld">Schwarze/fremde Punkte in der Unterseite</td><td>feuchtes PETG, Restmaterial in der Düse</td><td>PETG trocknen, mehr spülen, gleiche Farbe für beide Materialien versteckt Reste</td></tr>
+              <tr><td class="feld">PLA-Linien reißen beim Entfernen mit ab</td><td>zu wenig gespült, Mischmaterial haftet</td><td>Spülvolumen deutlich erhöhen (Forum: 900)</td></tr>
+              <tr><td class="feld">Stütze „verhakt“ sich wie Klettverschluss</td><td>zu hoher Schwellenwinkel, feuchtes PETG</td><td>Schwellenwinkel senken, trocknen</td></tr>
+              <tr><td class="feld">Interface löst sich schon beim Druck</td><td>ganze Stütze aus Fremdmaterial, oder zu dünne Strukturen</td><td>nur das Interface im zweiten Material (Wiki); dünne Bereiche meiden</td></tr>
+              <tr><td class="feld">Bauteil klebt nicht auf dem Interface</td><td>zu schnell, zu großer Spalt</td><td>Interface-Geschwindigkeit senken, Spalt verkleinern (BambuHub)</td></tr>
+              <tr><td class="feld">Düse verstopft bei PLA nach PETG</td><td>Restwärme/Temperatur vom PETG</td><td>auf zwei Düsen ausweichen; bei Einzeldüse Temperaturen beim Wechsel prüfen</td></tr>
+              <tr><td class="feld">Filamentsalat mit 0,2-mm-Düse</td><td>zu dünne Linien</td><td>Linienbreite erhöhen (Wiki)</td></tr>
+              <tr><td class="feld">Stütze schwer ab trotz Trick</td><td>zu lange liegen gelassen</td><td>Stützen innerhalb von ca. 2 h entfernen (Wiki-Hinweis, v. a. bei feuchteempfindlichen Materialien)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tldr"><b>Kurz gesagt</b>Die meisten Fehler kommen von feuchtem PETG oder zu wenig Spülen – beides zuerst prüfen.</div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="chapter" id="grenzen" style="--sektion-farbe:#ff8a6b">
+      <div class="chapter-kicker">Ehrlich bleiben</div>
+      <h2>Grenzen des Tricks</h2>
+      <div class="chapter-body">
+        <ul>
+          <li><strong>Am besten bei flachen Unterseiten.</strong> Auf Kugeln und stark gewölbten Flächen waren die Ergebnisse im Core-Electronics-Test kaum besser, eine Kugel sogar schlechter.</li>
+          <li><strong>Steile Überhänge (70–80°)</strong> können eine Art Elefantenfuß bekommen – mit dem Cuttermesser nacharbeiten.</li>
+          <li><strong>Nur offiziell getestet</strong> mit Bambu PLA Basic und PETG HF/Basic; Matte, Silk, CF und Fremdfilamente sind Glückssache.</li>
+          <li><strong>Mehr Zeit und Abfall</strong> auf Einzeldüsen-Druckern; bei kleinen Stützflächen lohnt es sich eher nicht.</li>
+          <li><strong>Nicht jeder Nutzer hat Erfolg:</strong> Im Forum gibt es auch Berichte von abblätterndem Interface trotz Wiki-Einstellungen.</li>
+        </ul>
+        <div class="tldr"><b>Kurz gesagt</b>Stark bei großen, flachen Unterseiten – bei Rundungen und exotischen Filamenten erst ausprobieren.</div>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="chapter" id="rezept" style="--sektion-farbe:#f05a3c">
+      <div class="chapter-kicker">Zum Abhaken</div>
+      <h2>Kurzrezept für den X2D</h2>
+      <div class="chapter-body">
+        <ol class="schritte">
+          <li>PLA Basic und PETG HF (oder Support for PLA/PETG) trocknen und laden; PLA auf die linke, PETG auf die rechte Düse (abgeleitet aus dem Studio-Hinweis zum rechten Extruder <span class="pill unsicher">unsicher</span>).</li>
+          <li><span class="pfad">Prozess → Stützen</span>, <span class="pfad">Erweitert</span> an, <span class="pfad">Stützstrukturen aktivieren</span>.</li>
+          <li><span class="pfad">Stütz-/Floßbasis</span> = PLA, <span class="pfad">Stütz-/Floß Schnittstelle</span> = PETG, Empfehlungs-Dialog übernehmen.</li>
+          <li>Prüfen: Oberer und unterer Z-Abstand 0 · Obere Schnittstellschichten 3 · Schnittstellenmuster Geradlinig · Oberer Schnittstellabstand 0.</li>
+          <li>Filament-Profile: PLA 230 °C, PETG HF 265 °C, Bett 60 °C, PETG max. 10 mm³/s.</li>
+          <li>Slicen, in der Vorschau nachsehen, ob das Interface ohne Spalt in der zweiten Farbe liegt.</li>
+          <li>Nach dem Druck zügig abnehmen; Ergebnis notieren und bei Bedarf Spülvolumen anpassen.</li>
+        </ol>
+        <p>Noch schneller: die passende Wiki-Vorlage (<code>.3mf</code>) laden und nur das eigene Modell hineinziehen.</p>
+        <div class="tldr"><b>Kurz gesagt</b>Zwei Felder für das Material, vier Zahlen auf 0 bzw. 3, Temperaturen anpassen, Vorschau prüfen.</div>
+      </div>
+    </section>
+
+    <div class="section-label" id="glossar"><h3>Zum Nachschlagen</h3></div>
+    <div class="glossary-table">
+      <div class="scroll">
+        <table class="gloss">
+          <thead>
+            <tr><th>Begriff</th><th>Ebene</th><th>Kurz erklärt</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="term">Support-Interface / Schnittstelle</td><td class="ebene">Stützen</td><td>Die dichten obersten (bzw. untersten) Stützschichten, die das Bauteil berühren.</td></tr>
+            <tr><td class="term">Stütz-/Floßbasis</td><td class="ebene">Stützen</td><td>Der restliche Stützkörper unterhalb der Schnittstelle.</td></tr>
+            <tr><td class="term">Oberer Z-Abstand</td><td class="ebene">Stützen</td><td>Senkrechter Luftspalt zwischen Schnittstelle und Bauteil. 0 nur mit Fremd- oder Stützmaterial.</td></tr>
+            <tr><td class="term">Oberer Schnittstellabstand</td><td class="ebene">Stützen</td><td>Abstand der Linien in der Schnittstelle. 0 = massiv.</td></tr>
+            <tr><td class="term">Reinigungsturm</td><td class="ebene">Mehrfarbe</td><td>Turm neben dem Modell, auf dem nach einem Materialwechsel gespült und der Düsendruck stabilisiert wird.</td></tr>
+            <tr><td class="term">Reinigungsvolumen</td><td class="ebene">Mehrfarbe</td><td>Menge Filament, die bei jedem Wechsel durchgespült wird.</td></tr>
+            <tr><td class="term">Haupt-/Neben-Extruder</td><td class="ebene">X2D / H2D</td><td>Die beiden Düsen eines Zwei-Düsen-Druckers; beim X2D eine mit Direktantrieb, eine mit Bowden.</td></tr>
+            <tr><td class="term">Support for PLA/PETG</td><td class="ebene">Filament</td><td>Bambu-Stützfilament, das sich mechanisch von PLA und PETG lösen lässt.</td></tr>
+            <tr><td class="term">Stützglättung</td><td class="ebene">Stützen</td><td>Bügelt die Schnittstelle glatt; geht nur mit Schnittstellabstand 0.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section-label" id="quellen"><h3>Quellen</h3></div>
+    <div class="quellen">
+      <ol>
+        <li><a href="https://www.youtube.com/shorts/BcThTTqkzMo" target="_blank" rel="noopener">„PLA + PETG Trick: Perfekte Support-Oberflächen beim 3D-Druck!“</a> – Manbo (@Manbo3D), YouTube Short, 16.07.2026. <span>Ausgangsidee, Weg über „Stütz-/Floß Schnittstelle“.</span></li>
+        <li><a href="https://wiki.bambulab.com/en/filament-acc/filament/h2d-pla-and-petg-mutual-support" target="_blank" rel="noopener">Printing guide for using PLA Basic and PETG HF/PETG Basic for support</a> – Bambu Lab Wiki. <span>Szenarien A/B, Temperaturen, Einstellungs-Screenshots (X2D-Profil), Zeitvergleich, .3mf-Vorlagen.</span></li>
+        <li><a href="https://wiki.bambulab.com/en/software/bambu-studio/support" target="_blank" rel="noopener">Support – Support settings in Bambu Studio</a> – Bambu Lab Wiki. <span>Basis/Schnittstelle, oberer Z-Abstand, Schnittstellenschichten, Stützfilamente.</span></li>
+        <li>Bambu Studio 02.09.02.65 (lokal installiert): deutsche Übersetzungsdatei <code>i18n/de/BambuStudio.mo</code> und Grundprofil <code>profiles/BBL/process/fdm_process_common.json</code>. <span>Deutsche Feldnamen, Dialogtexte, Standardwerte.</span></li>
+        <li><a href="https://core-electronics.com.au/guides/3d-printing/how-to-get-cleaner-3d-print-supports-with-pla-and-petg/" target="_blank" rel="noopener">How to Get Cleaner 3D Print Supports with PLA and PETG</a> – Jaryd, Core Electronics, aktualisiert 20.05.2026. <span>Praxistest, Zeit- und Abfallzahlen, Fehlerbilder.</span></li>
+        <li><a href="https://bambuhub.net/articles/bambu-studio-supports" target="_blank" rel="noopener">Supports in Bambu Studio: Settings, Support Filament and Fixes</a> – BambuHub, Stand 12.12.2026. <span>Spül-Optionen, Fehlertabelle.</span></li>
+        <li><a href="https://forum.bambulab.com/t/anyone-recently-tried-to-print-pla-with-petg-as-support-interface/171490" target="_blank" rel="noopener">Anyone recently tried to print PLA with PETG as Support Interface?</a> – Bambu-Lab-Forum, 2025. <span>Erfahrungen beider Richtungen, „Support for PLA“-Kniff, Spülwerte.</span></li>
+        <li><a href="https://forum.bambulab.com/t/pla-with-petg-support-interface-issue/226258" target="_blank" rel="noopener">PLA with PETG Support Interface Issue</a> – Bambu-Lab-Forum, Januar 2026. <span>Abreißende PLA-Linien, Lösung Spülvolumen 900.</span></li>
+      </ol>
+    </div>
+
+    <footer>
+      <p>
+        Diese Seite ist eine eigenständige Zusammenfassung auf Basis des Shorts von Manbo (16.07.2026), ergänzt um
+        Bambu-Wiki, Guides und Forenbeiträge — keine Abschrift. Werte mit <span class="pill unsicher">unsicher</span> vor dem ersten Druck selbst prüfen.
+      </p>
+      <p class="credit">Zusammengestellt von Guido Walther mit Claude · Stand 13.12.2026.</p>
+    </footer>
+  </main>
+</div>
+
+<script>
+  (function () {
+    // theme toggle
+    var root = document.documentElement;
+    var btn = document.getElementById('themeToggle');
+    var stored = null;
+    try { stored = localStorage.getItem('notiz-theme'); } catch (e) {}
+    if (stored) root.setAttribute('data-theme', stored);
+    btn.addEventListener('click', function () {
+      var current = root.getAttribute('data-theme');
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var effectiveCurrent = current || (prefersDark ? 'dark' : 'light');
+      var next = effectiveCurrent === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('notiz-theme', next); } catch (e) {}
+    });
+
+    // progress bar
+    var bar = document.getElementById('progress');
+    function updateProgress() {
+      var h = document.documentElement;
+      var scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+      bar.style.width = (isFinite(scrolled) ? scrolled : 0) + '%';
+    }
+    document.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+
+    // scrollspy
+    var sections = Array.from(document.querySelectorAll('section.chapter, .section-label'));
+    var routeLinks = Array.from(document.querySelectorAll('.route a'));
+    var chipLinks = Array.from(document.querySelectorAll('.chipnav a'));
+
+    function setActive(id) {
+      routeLinks.forEach(function (a) {
+        var isActive = a.getAttribute('href') === '#' + id;
+        a.classList.toggle('active', isActive);
+        if (isActive && a.dataset.color) a.style.setProperty('--sektion-farbe', a.dataset.color);
+      });
+      chipLinks.forEach(function (a) {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+      });
+    }
+
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) setActive(entry.target.id);
+      });
+    }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+
+    sections.forEach(function (s) { observer.observe(s); });
+  })();
+</script>
+</body>
+</html>
