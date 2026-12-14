@@ -2,6 +2,24 @@
 // sondern filme.json ändern und das Skript mit --nur-js laufen lassen.
 window.FILME = [
   {
+    "id": "foto-app-ablauf",
+    "titel": "Foto-App: Vom Termin bis in die Team-Ablage",
+    "kategorie": "erklaerfilm",
+    "datum": "2026-12-14",
+    "text": "Der komplette Ablauf der Foto-App für die Redaktion: Termin im Redaktionsplan, Fotos sammeln per Code, sichten und bearbeiten, weitergeben (Post, Download-Mappe, Team-Ablage) und aufräumen.",
+    "fassungen": [
+      {
+        "label": "Quer 16:9",
+        "datei": "filme/foto-app-ablauf.mp4",
+        "bild": "filme/foto-app-ablauf.jpg",
+        "breite": 1280,
+        "hoehe": 720,
+        "sekunden": 113,
+        "bytes": 6373975
+      }
+    ]
+  },
+  {
     "id": "download-mappe",
     "titel": "Fotos für die Presse: die Download-Mappe",
     "kategorie": "erklaerfilm",
