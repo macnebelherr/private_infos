@@ -1,5 +1,23 @@
 [
   {
+    "id": "archiv-fotos-wiederfinden",
+    "titel": "Archiv: abgelegte Fotos wiederfinden",
+    "kategorie": "erklaerfilm",
+    "datum": "2026-12-15",
+    "text": "Fotos Social Media: Im neuen Reiter Archiv findet die Redaktion alle Veranstaltungen, die in der Team-Ablage liegen – per Suche nach Name oder Jahr, mit direktem Link in den SharePoint-Ordner.",
+    "fassungen": [
+      {
+        "label": "Quer 16:9",
+        "datei": "filme/archiv-fotos-wiederfinden.mp4",
+        "bild": "filme/archiv-fotos-wiederfinden.jpg",
+        "breite": 1280,
+        "hoehe": 720,
+        "sekunden": 33,
+        "bytes": 1624622
+      }
+    ]
+  },
+  {
     "id": "foto-app-ablauf",
     "titel": "Foto-App: Vom Termin bis in die Team-Ablage",
     "kategorie": "erklaerfilm",
