@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Medikationsmanagement – Profi-Version</title>
+<style>
+  /*
+    Farb-Theme der ganzen Seite: --accent/--accent-2 sind die Basisfarbe (siehe
+    Farbpalette in SKILL.md, z.B. orange/lila/blau/...). --safe/--danger nur bei
+    Bedarf anpassen (werden für den .levels-Baustein und den grünen Punkt im Eyebrow
+    verwendet, müssen nicht zur Basisfarbe passen).
+  */
+  :root {
+    --bg: #110d16;
+    --bg-soft: #16111c;
+    --card: #1b1522;
+    --card-border: #312642;
+    --ink: #eee7f6;
+    --ink-dim: #b6aac6;
+    --ink-faint: #87799c;
+    --accent: #b77cf2;
+    --accent-2: #d6a8ff;
+    --accent-ink: #1d0a2e;
+    --danger: #ff5a3c;
+    --safe: #57c98a;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --font-display: "Avenir Next", "Century Gothic", "Segoe UI Semibold", ui-sans-serif, sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", monospace;
+    --max: 820px;
+  }
+
+  :root[data-theme="light"] {
+    --bg: #f8f5fb;
+    --bg-soft: #efe8f6;
+    --card: #ffffff;
+    --card-border: #e2d7ee;
+    --ink: #231a2e;
+    --ink-dim: #54486a;
+    --ink-faint: #87799c;
+    --accent: #8a3fc0;
+    --accent-2: #7a2fb0;
+    --accent-ink: #ffffff;
+    --danger: #d13a1f;
+    --safe: #1f8a54;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f8f5fb;
+      --bg-soft: #efe8f6;
+      --card: #ffffff;
+      --card-border: #e2d7ee;
+      --ink: #231a2e;
+      --ink-dim: #54486a;
+      --ink-faint: #87799c;
+      --accent: #8a3fc0;
+      --accent-2: #7a2fb0;
+      --accent-ink: #ffffff;
+      --danger: #d13a1f;
+      --safe: #1f8a54;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1100px 600px at 85% -10%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%),
+      radial-gradient(900px 500px at -10% 20%, color-mix(in srgb, var(--accent-2) 8%, transparent), transparent 55%),
+      var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    font-size: 18px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--accent-2); text-decoration-color: color-mix(in srgb, var(--accent-2) 40%, transparent); text-underline-offset: 3px; }
+  a:hover { text-decoration-color: var(--accent-2); }
+
+  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; letter-spacing: -0.01em; }
+
+  /* ---------- top progress bar ---------- */
+  #progress {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+    background: linear-gradient(90deg, var(--accent-2), var(--accent));
+    z-index: 60;
+    transition: width 80ms linear;
+    box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+
+  /* ---------- theme toggle ---------- */
+  .theme-toggle {
+    position: fixed; top: 16px; right: 16px; z-index: 60;
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--card); border: 1px solid var(--card-border);
+    color: var(--ink-dim); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .theme-toggle:hover { color: var(--accent-2); border-color: var(--accent); }
+  .theme-toggle svg { width: 18px; height: 18px; }
+
+  /* ---------- layout shell ---------- */
+  .shell {
+    max-width: 1180px; margin: 0 auto; padding: 0 24px;
+    display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px;
+  }
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- route strip (desktop side nav) ---------- */
+  .route {
+    position: sticky; top: 28px; align-self: start;
+    display: flex; flex-direction: column; gap: 2px;
+    padding: 18px 0 18px 4px;
+    max-height: calc(100vh - 56px);
+  }
+  @media (max-width: 900px) { .route { display: none; } }
+
+  .route-title {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--ink-faint); margin: 0 0 10px 18px;
+  }
+  .route a {
+    position: relative; display: flex; align-items: baseline; gap: 10px;
+    padding: 7px 10px 7px 18px; border-radius: 8px;
+    color: var(--ink-dim); text-decoration: none; font-size: 14.5px;
+    border-left: 2px solid var(--card-border);
+    transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
+  }
+  .route a .t { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 12px; color: var(--ink-faint); flex-shrink: 0; }
+  .route a:hover { color: var(--ink); background: color-mix(in srgb, var(--sektion-farbe, var(--accent)) 8%, transparent); }
+  .route a.active {
+    color: var(--ink); font-weight: 600;
+    border-left-color: var(--sektion-farbe, var(--accent));
+    background: color-mix(in srgb, var(--sektion-farbe, var(--accent)) 12%, transparent);
+  }
+  .route a.active .t { color: var(--sektion-farbe, var(--accent)); }
+
+  /* ---------- mobile chip nav ---------- */
+  .chipnav {
+    display: none;
+    position: sticky; top: 0; z-index: 40;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--card-border);
+    padding: 10px 16px; margin: 0 -16px 8px;
+    overflow-x: auto; white-space: nowrap;
+    gap: 8px;
+  }
+  @media (max-width: 900px) { .chipnav { display: flex; } }
+  .chipnav a {
+    display: inline-block; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--card-border); color: var(--ink-dim);
+    text-decoration: none; font-size: 13px; flex-shrink: 0;
+  }
+  .chipnav a.active { border-color: var(--accent); color: var(--ink); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+
+  main { min-width: 0; padding-bottom: 100px; }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 72px 0 40px; max-width: var(--max); }
+  @media (max-width: 900px) { .hero { padding-top: 20px; } }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent-2); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--card-border));
+    padding: 6px 12px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+  .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--safe); box-shadow: 0 0 8px var(--safe); }
+
+  .hero h1 {
+    font-size: clamp(2.3rem, 5vw, 3.4rem); line-height: 1.05; margin: 20px 0 18px; font-weight: 800;
+  }
+  .hero h1 em {
+    font-style: normal; color: var(--accent);
+    background: linear-gradient(180deg, transparent 62%, color-mix(in srgb, var(--accent) 35%, transparent) 62%);
+  }
+  .hero .lede { font-size: 1.15rem; color: var(--ink-dim); max-width: 58ch; }
+
+  .hero-meta {
+    margin-top: 26px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 20px; border-radius: 999px; font-weight: 700; font-size: 15px;
+    text-decoration: none; border: 1px solid transparent; cursor: pointer;
+    font-family: var(--font-body);
+  }
+  .btn-primary { background: linear-gradient(180deg, var(--accent-2), var(--accent)); color: var(--accent-ink); box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--accent) 70%, transparent); }
+  .btn-primary:hover { filter: brightness(1.06); }
+  .btn-ghost { background: transparent; color: var(--ink-dim); border-color: var(--card-border); }
+  .btn-ghost:hover { color: var(--ink); border-color: var(--accent); }
+
+  .source-line { color: var(--ink-faint); font-size: 14px; margin-top: 14px; }
+  .source-line a { color: var(--ink-dim); }
+
+  /* ---------- kennzahlen-leiste (optionaler Baustein, siehe .gauge-wrap unten) ---------- */
+  .gauge-wrap { max-width: var(--max); margin: 8px 0 56px; }
+  .gauge {
+    display: flex; align-items: stretch; gap: 0; border: 1px solid var(--card-border);
+    border-radius: var(--radius); overflow: hidden; background: var(--card);
+  }
+  .gauge > div {
+    flex: 1; padding: 16px 18px; position: relative;
+  }
+  .gauge > div + div { border-left: 1px dashed var(--card-border); }
+  .gauge .k { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-faint); }
+  .gauge .v { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; margin-top: 4px; }
+  @media (max-width: 620px) { .gauge { flex-wrap: wrap; } .gauge > div { flex: 1 1 50%; } .gauge > div:nth-child(2) { border-left: 1px dashed var(--card-border);} }
+
+  /* ---------- sections ---------- */
+  section.chapter {
+    max-width: var(--max);
+    margin: 0 0 64px;
+    scroll-margin-top: 24px;
+  }
+
+  /*
+    Kein Icon vor der Kapitel-Überschrift (feste Design-Regel) — die Abschnitts-
+    Farbe (Kicker + linker Rahmen + getönter Hintergrund von .chapter-body) markiert
+    den Block, kein Symbol.
+  */
+  .chapter-kicker {
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--sektion-farbe); margin: 0 0 8px;
+    display: flex; gap: 10px; align-items: center;
+  }
+  .chapter-kicker a { color: inherit; text-decoration: none; border-bottom: 1px dotted currentColor; }
+  .chapter-kicker a:hover { opacity: 0.75; }
+
+  .chapter h2 { font-size: 1.7rem; margin: 0 0 18px; font-weight: 800; }
+
+  .chapter-body {
+    background: color-mix(in srgb, var(--sektion-farbe) 6%, var(--card));
+    border-left: 3px solid var(--sektion-farbe);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 26px 28px;
+    border-top: 1px solid var(--card-border);
+    border-right: 1px solid var(--card-border);
+    border-bottom: 1px solid var(--card-border);
+  }
+  .chapter-body p { margin: 0 0 14px; color: var(--ink); }
+  .chapter-body p:last-child { margin-bottom: 0; }
+  .chapter-body strong { color: var(--ink); }
+  .chapter-body code {
+    font-family: var(--font-mono); font-size: 0.9em; background: color-mix(in srgb, var(--sektion-farbe) 16%, transparent);
+    padding: 2px 6px; border-radius: 5px; color: var(--ink);
+  }
+  .chapter-body ul { margin: 10px 0 14px; padding-left: 22px; }
+  .chapter-body li { margin-bottom: 8px; }
+
+  .tldr {
+    margin-top: 16px; padding-top: 14px; border-top: 1px dashed color-mix(in srgb, var(--sektion-farbe) 40%, var(--card-border));
+    font-size: 15px; color: var(--ink-dim);
+  }
+  .tldr b { color: var(--sektion-farbe); font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; margin-right: 8px; }
+
+  /* ---------- analogie-kasten (optionaler Baustein) ---------- */
+  .analogie {
+    margin: 18px 0 0; padding: 16px 18px;
+    border: 1.5px dashed color-mix(in srgb, var(--sektion-farbe) 55%, var(--card-border));
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--sektion-farbe) 5%, transparent);
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .analogie .sign {
+    flex-shrink: 0; width: 34px; height: 34px; border-radius: 8px;
+    border: 2px solid var(--sektion-farbe); color: var(--sektion-farbe);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-weight: 800; font-size: 14px;
+  }
+  .analogie p { margin: 0; font-size: 15px; color: var(--ink-dim); }
+  .analogie b { color: var(--ink); }
+
+  /* ---------- vergleichs-karten (optionaler Baustein, z.B. A vs. B) ---------- */
+  .versus { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: stretch; margin: 20px 0 0; }
+  @media (max-width: 560px) { .versus { grid-template-columns: 1fr; } .versus .vs { display: none; } }
+  .versus .card {
+    border: 1px solid var(--card-border); border-radius: var(--radius-sm); padding: 16px 18px; background: var(--bg-soft);
+  }
+  .versus .card h4 { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.05rem; }
+  .versus .card p { margin: 0; font-size: 14px; color: var(--ink-dim); }
+  .versus .vs { align-self: center; font-family: var(--font-mono); color: var(--ink-faint); font-size: 13px; }
+  .versus .card.highlight { border-color: color-mix(in srgb, var(--sektion-farbe) 45%, var(--card-border)); }
+  .versus .card.highlight h4 { color: var(--sektion-farbe); }
+
+  /* ---------- stufen-leiste (optionaler Baustein, z.B. Stufen/Level) ---------- */
+  .levels { margin: 20px 0 0; }
+  .levels-track { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--bg-soft); border: 1px solid var(--card-border); }
+  .levels-track div { flex: 1; }
+  .levels-track .l1 { background: var(--safe); }
+  .levels-track .l2 { background: var(--accent-2); }
+  .levels-track .l3 { background: var(--danger); }
+  .levels-labels { display: flex; margin-top: 10px; gap: 10px; }
+  .levels-labels > div { flex: 1; font-size: 13px; }
+  .levels-labels .name { font-weight: 700; color: var(--ink); display: block; margin-bottom: 2px; }
+  .levels-labels .desc { color: var(--ink-faint); font-size: 12.5px; }
+
+  /* ---------- glossar (optionaler Baustein, nur wenn Fachbegriffe es hergeben) ---------- */
+  .glossary-table { max-width: var(--max); margin: 0 0 64px; }
+  .glossary-table .scroll { overflow-x: auto; border: 1px solid var(--card-border); border-radius: var(--radius); }
+  table.gloss { width: 100%; border-collapse: collapse; min-width: 560px; }
+  table.gloss th {
+    text-align: left; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--ink-faint); padding: 12px 16px; border-bottom: 1px solid var(--card-border); background: var(--bg-soft);
+  }
+  table.gloss td { padding: 14px 16px; border-bottom: 1px solid var(--card-border); vertical-align: top; font-size: 14.5px; }
+  table.gloss tr:last-child td { border-bottom: none; }
+  table.gloss td.term { font-weight: 700; white-space: nowrap; }
+  table.gloss td.ebene { color: var(--ink-faint); font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; }
+  table.gloss tr:hover td { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+
+  /* ---------- footer ---------- */
+  footer {
+    max-width: var(--max); padding-top: 32px; border-top: 1px solid var(--card-border);
+    color: var(--ink-faint); font-size: 13.5px; line-height: 1.7;
+  }
+  footer a { color: var(--ink-dim); }
+  footer .credit { margin-top: 18px; }
+
+  .section-label { max-width: var(--max); margin: 0 0 20px; }
+  .section-label h3 {
+    font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--ink-faint); margin: 0;
+  }
+
+  /* ---------- Zusatzbausteine dieser Seite ---------- */
+  .kette { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:6px 0 18px; }
+  .kette span { padding:7px 13px; border-radius:999px; font-weight:700; font-size:14.5px;
+    background: color-mix(in srgb, var(--sektion-farbe) 16%, transparent); border:1px solid color-mix(in srgb, var(--sektion-farbe) 45%, var(--card-border)); }
+  .kette i { font-style:normal; color: var(--sektion-farbe); font-weight:800; }
+  figure.shot { margin: 20px 0; }
+  figure.shot img { display:block; width:100%; height:auto; border-radius: var(--radius-sm); border:1px solid var(--card-border);
+    box-shadow: 0 18px 40px -22px color-mix(in srgb, var(--sektion-farbe) 70%, #000); }
+  figure.shot figcaption { font-size:13.5px; color: var(--ink-faint); margin-top:8px; }
+  .module { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:12px; margin: 8px 0 4px; }
+  @media (max-width: 620px) { .module { grid-template-columns: 1fr; } }
+  .module > div { background: var(--bg-soft); border:1px solid var(--card-border); border-top:3px solid var(--sektion-farbe);
+    border-radius: var(--radius-sm); padding: 14px 16px; }
+  .module h4 { margin:0 0 6px; font-family: var(--font-display); font-size:1.02rem; color: var(--sektion-farbe); }
+  .module p { margin:0; font-size:14.5px; color: var(--ink-dim); }
+  ol.schritte { list-style:none; counter-reset: s; padding:0; margin: 14px 0 16px; }
+  ol.schritte li { counter-increment: s; position:relative; padding: 4px 0 14px 50px; margin:0; }
+  ol.schritte li::before { content: counter(s); position:absolute; left:0; top:0; width:34px; height:34px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-family: var(--font-display);
+    background: var(--sektion-farbe); color: #fff; }
+  ol.schritte li:not(:last-child)::after { content:""; position:absolute; left:16px; top:36px; bottom:0; width:2px;
+    background: color-mix(in srgb, var(--sektion-farbe) 35%, transparent); }
+  ol.schritte b { display:block; font-family: var(--font-display); }
+  ol.schritte span { color: var(--ink-dim); font-size:15px; }
+  ol.schritte.klein li { padding-bottom:10px; }
+  .seite-an-seite { display:grid; grid-template-columns: 220px minmax(0,1fr); gap: 26px; align-items:start; margin-bottom: 8px; }
+  .seite-an-seite figure.shot { margin:0; }
+  @media (max-width: 620px) { .seite-an-seite { grid-template-columns: 1fr; } .seite-an-seite figure.shot { max-width:260px; } }
+  .pruef { display:grid; grid-template-columns: 1fr 1fr; gap:14px; margin: 6px 0 4px; }
+  @media (max-width: 620px) { .pruef { grid-template-columns: 1fr; } }
+  .pruef > div { border-radius: var(--radius-sm); padding: 14px 16px 6px; border:1px solid var(--card-border); }
+  .pruef .ok { background: color-mix(in srgb, var(--safe) 9%, transparent); border-left:3px solid var(--safe); }
+  .pruef .offen { background: color-mix(in srgb, #e8a93a 10%, transparent); border-left:3px solid #e8a93a; }
+  .pruef h4 { margin:0 0 4px; font-family: var(--font-display); }
+  .pruef .ok h4 { color: var(--safe); } .pruef .offen h4 { color: #d6922a; }
+  .pruef ul { padding-left:18px; } .pruef li { font-size:14.5px; margin-bottom:6px; }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<button class="theme-toggle" id="themeToggle" title="Hell/Dunkel umschalten" aria-label="Hell/Dunkel umschalten">
+  <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+</button>
+
+<div class="shell">
+  <nav class="route" aria-label="Kapitel">
+    <div class="route-title">Route</div>
+    <a href="#auftrag" data-color="#b06ef0"><span class="t">1</span><span>Auftrag und Ansatz</span></a>
+    <a href="#ueberblick" data-color="#9d5ee6"><span class="t">2</span><span>Was die App kann</span></a>
+    <a href="#bestand" data-color="#c27af2"><span class="t">3</span><span>Bestand und Reichweite</span></a>
+    <a href="#bestellung" data-color="#8f55d8"><span class="t">4</span><span>Bestellung Schritt für Schritt</span></a>
+    <a href="#verabreichung" data-color="#a86ae8"><span class="t">5</span><span>Verabreichung und Doku</span></a>
+    <a href="#technik" data-color="#b77cf2"><span class="t">6</span><span>Technik und Sicherheit</span></a>
+    <a href="#tests" data-color="#9459dc"><span class="t">7</span><span>Wie geprüft wurde</span></a>
+    <a href="#grenzen" data-color="#ad72ee"><span class="t">8</span><span>Grenzen und offene Punkte</span></a>
+    <a href="#demo" data-color="#b06ef0"><span class="t">9</span><span>Demo ansehen</span></a>
+    <a href="#glossar" data-color="#9d5ee6"><span class="t">＋</span><span>Begriffe</span></a>
+  </nav>
+
+  <main>
+    <div class="chipnav" id="chipnav">
+      <a href="#auftrag">Auftrag</a>
+      <a href="#ueberblick">Funktionen</a>
+      <a href="#bestand">Bestand</a>
+      <a href="#bestellung">Bestellung</a>
+      <a href="#verabreichung">Verabreichung</a>
+      <a href="#technik">Technik</a>
+      <a href="#tests">Tests</a>
+      <a href="#grenzen">Grenzen</a>
+      <a href="#demo">Demo</a>
+      <a href="#glossar">Begriffe</a>
+    </div>
+
+    <div class="hero">
+      <span class="eyebrow"><span class="dot"></span> Projektbericht · Stand 16.12.2026</span>
+      <h1>Medikations&shy;management <em>Profi-Version</em></h1>
+      <p class="lede">
+        Aus der einfachen Ampel-Liste für die Medikamentenbestellung ist eine vollständige Web-App
+        geworden: Bestand je Bewohner, Verabreichung mit Nachweis, Packungsgrößen, Bestellvorschlag
+        und Wareneingang. Diese Seite erklärt, was gebaut wurde, wie die Fachlogik rechnet, wie es
+        geprüft wurde und was noch fehlt.
+      </p>
+      <div class="hero-meta">
+        <a class="btn btn-primary" href="#ueberblick">Funktionen ansehen</a>
+        <a class="btn btn-ghost" href="#grenzen">Direkt zu den Grenzen</a>
+      </div>
+      <p class="source-line">Alle Bildschirmfotos zeigen eine Demo mit erfundenen Bewohnern, Ärzten und einer erfundenen Einrichtung.</p>
+    </div>
+
+    <div class="gauge-wrap">
+      <div class="gauge">
+        <div><div class="k">Seiten</div><div class="v">15</div></div>
+        <div><div class="k">Datentabellen</div><div class="v">15</div></div>
+        <div><div class="k">Zeilen PHP</div><div class="v">≈ 4.200</div></div>
+        <div><div class="k">Fremd&shy;bibliotheken</div><div class="v">0</div></div>
+      </div>
+    </div>
+
+    <section class="chapter" id="auftrag" style="--sektion-farbe:#b06ef0">
+      <div class="chapter-kicker">Ausgangslage</div>
+      <h2>Auftrag und Ansatz</h2>
+      <div class="chapter-body">
+        <p>
+          Die erste Version war eine schlanke <strong>Ampel-Liste</strong>: ein Team-Passwort, Bestand von Hand zählen,
+          die App rechnet aus, was zum nächsten Bestelltag nachbestellt werden muss. Das funktioniert, bleibt aber eine
+          Schätzung, weil zwischen zwei Zählungen niemand weiß, was wirklich gegeben wurde.
+        </p>
+        <p>
+          Für die zweite Runde lautete der Auftrag: <strong>so nah wie möglich an professionelle Pflege-Software</strong>,
+          ohne Rücksicht auf das bisherige Layout. Also mit echtem Bestand, mit Einnahmen und mit Packungsgrößen. Vorbild waren die Medikations-Module
+          der gängigen Pflegedokumentations-Programme. Dort hängt alles an einer Kette:
+        </p>
+        <div class="kette">
+          <span>Verordnung</span><i>→</i><span>Verabreichung</span><i>→</i><span>Bestand</span><i>→</i><span>Reichweite</span><i>→</i><span>Bestellung</span><i>→</i><span>Wareneingang</span>
+        </div>
+        <p>
+          Jede Gabe zieht automatisch vom Bestand ab. Der Bestand sagt, wie lange es noch reicht. Die Reichweite entscheidet,
+          was bestellt wird, und die Lieferung füllt den Bestand wieder auf. Die alte Version bleibt unverändert daneben liegen.
+          Die neue steht im Ordner <code>pro/</code> und teilt keinen Code mit der alten.
+        </p>
+        <div class="tldr"><b>Kurz gesagt</b>Statt „zählen und schätzen“ jetzt ein geschlossener Kreislauf von der Verordnung bis zum Wareneingang.</div>
+      </div>
+    </section>
+
+    <section class="chapter" id="ueberblick" style="--sektion-farbe:#9d5ee6">
+      <div class="chapter-kicker">Funktionsumfang</div>
+      <h2>Was die App kann</h2>
+      <div class="chapter-body">
+        <p>Der Einstieg ist ein <strong>Cockpit</strong>. Es zeigt auf einen Blick, wie weit die heutigen Runden sind, was akut fehlt, was am nächsten Bestelltag dran ist und was bald verfällt.</p>
+        <figure class="shot">
+          <img src="bilder/medikation/cockpit.jpg" alt="Cockpit der Demo: Kennzahlen, Handlungsbedarf Bestand, nächster Bestelltag, offene Bestellungen, Verfall" loading="lazy" width="1600" height="1000">
+          <figcaption>Cockpit: Kennzahlen oben, darunter die Liste „Handlungsbedarf“ nach Ampel sortiert</figcaption>
+        </figure>
+        <div class="module">
+          <div><h4>Verabreichung</h4><p>Runden morgens, mittags, abends, nachts. Jede Gabe als gegeben oder mit Abweichung (dann mit Pflichtgrund). Bedarfsmedikation mit Prüfung der Höchstdosis.</p></div>
+          <div><h4>Bewohnerakte</h4><p>Medikationsplan mit ½ und ¼ Tabletten, Bestand je Medikament, Verabreichungsnachweis, Stammdaten.</p></div>
+          <div><h4>Bestand und Reichweite</h4><p>Chargen mit Verfallsdatum, Aufbrauchfrist nach Anbruch, Inventur, BTM-Buch, Ampel.</p></div>
+          <div><h4>Bestellung</h4><p>Vorschlag mit passender Packungsgröße, Rezeptanforderung beim Arzt, Versand an die Apotheke, Wareneingang.</p></div>
+          <div><h4>Medikamente</h4><p>Präparate mit Wirkstoff, Stärke, Form, Einheit und mehreren Packungsgrößen (N1/N2/N3).</p></div>
+          <div><h4>Druck</h4><p>Medikationsplan, Stellliste, Nachweis, Bestellliste, Rezeptanforderung, BTM-Nachweis, Zählliste, jeweils auf A4.</p></div>
+          <div><h4>Verwaltung</h4><p>Ärzte, Apotheken, Wohnbereiche, Benutzer mit Rollen, Einstellungen, Sicherung per Knopfdruck.</p></div>
+          <div><h4>Protokoll</h4><p>Jede Änderung mit Zeit und Person, z. B. Anmeldungen, Buchungen, Verordnungen und Bestellungen.</p></div>
+        </div>
+        <div class="tldr"><b>Kurz gesagt</b>Alles, was zwischen Arzt, Station und Apotheke mit Medikamenten passiert, an einer Stelle.</div>
+      </div>
+    </section>
+
+    <section class="chapter" id="bestand" style="--sektion-farbe:#c27af2">
+      <div class="chapter-kicker">Fachlogik 1</div>
+      <h2>Bestand und Reichweite</h2>
+      <div class="chapter-body">
+        <p>
+          Der Bestand wird <strong>je Bewohner</strong> geführt, wie es in Heimen üblich ist: Jede Packung gehört einer Person.
+          Innerhalb eines Medikaments liegt der Bestand in <strong>Chargen</strong> (Lieferung mit eigenem Verfallsdatum).
+          Abgebucht wird immer zuerst aus der Charge, die zuerst verfällt (<strong>FEFO</strong>).
+          Tropfen, Säfte und Salben bekommen nach dem Anbruch eine Aufbrauchfrist. Danach zählt die Restmenge nicht mehr.
+        </p>
+        <p>
+          Jede Veränderung ist eine <strong>Buchung</strong> mit Art, Menge, Person und Zeit, z. B. Gabe, Zugang, Verwurf, Inventur oder Korrektur.
+          Den Bestand speichert die App also nicht als Zahl ab, sondern rechnet ihn aus diesen Buchungen aus. Damit ist er
+          jederzeit nachvollziehbar, und für Betäubungsmittel ergibt sich das BTM-Buch von selbst.
+        </p>
+        <p>
+          Fehlt etwas, blockiert die App die Gabe <strong>nicht</strong>. Die Pflege soll nie an der Software scheitern.
+          Der Bestand geht dann ins Minus und erscheint rot mit „bitte zählen“.
+        </p>
+        <p><strong>Die Ampel</strong> fragt nicht „Wie viele Tage noch?“, sondern „Reicht es bis zur Lieferung?“:</p>
+        <div class="levels">
+          <div class="levels-track"><div class="l3"></div><div class="l2"></div><div class="l1"></div></div>
+          <div class="levels-labels">
+            <div><span class="name">Rot · Akut</span><span class="desc">reicht nicht bis zur Lieferung der nächsten regulären Bestellung (plus Puffer)</span></div>
+            <div><span class="name">Gelb · Bestellen</span><span class="desc">reicht nicht bis zur übernächsten Lieferung oder Mindestbestand unterschritten</span></div>
+            <div><span class="name">Grün · Versorgt</span><span class="desc">reicht über den nächsten Bestellzyklus hinaus</span></div>
+          </div>
+        </div>
+        <p style="margin-top:18px">
+          Dabei zählen Mengen, die vorher verfallen, nicht mit. Bereits bestellte, noch nicht gelieferte Mengen werden angerechnet.
+          Bei Bedarfsmedikation nimmt die App den Durchschnittsverbrauch der letzten 28 Tage.
+          Ändert sich eine Dosis ab einem Stichtag, rechnet sie bis zum Stichtag mit der alten und danach mit der neuen Dosis.
+        </p>
+        <figure class="shot">
+          <img src="bilder/medikation/bestand.jpg" alt="Bestand und Reichweite der Demo mit Ampel je Bewohner und Medikament" loading="lazy" width="1600" height="1000">
+          <figcaption>Bestand und Reichweite: je Bewohner und Medikament eine Zeile mit Ampel</figcaption>
+        </figure>
+        <div class="tldr"><b>Kurz gesagt</b>Bestand = Summe aller Buchungen, Ampel = reicht es bis zur Lieferung, nicht bloß „wie viele Tage noch“.</div>
+      </div>
+    </section>
+
+    <section class="chapter" id="bestellung" style="--sektion-farbe:#8f55d8">
+      <div class="chapter-kicker">Fachlogik 2</div>
+      <h2>Bestellung Schritt für Schritt</h2>
+      <div class="chapter-body">
+        <p>Am Bestelltag öffnet man den <strong>Bestellvorschlag</strong>. Die App hat bereits ausgerechnet, was bis zur übernächsten Lieferung gebraucht wird, und wählt die Packungen mit dem <strong>geringsten Überhang</strong>. Bei Gleichstand nimmt sie die mit den wenigsten Packungen. Packung, Anzahl und Arzt lassen sich ändern, Positionen lassen sich abwählen.</p>
+        <figure class="shot">
+          <img src="bilder/medikation/vorschlag.jpg" alt="Bestellvorschlag der Demo mit Status, Bestand, Bedarf, Packungsgröße, Anzahl und Arzt" loading="lazy" width="1600" height="1000">
+          <figcaption>Bestellvorschlag: Bedarf bis zur übernächsten Lieferung, passende Packungsgröße vorausgewählt</figcaption>
+        </figure>
+        <ol class="schritte">
+          <li><b>Entwurf</b><span>je Apotheke eine Bestellung aus dem Vorschlag</span></li>
+          <li><b>Rezept</b><span>je Position: anfordern, angefordert, liegt vor oder nicht nötig. Die Rezeptanforderung an die Ärzte wird als Ausdruck erzeugt</span></li>
+          <li><b>Gesendet</b><span>Bestellliste drucken oder als Mail an die Apotheke</span></li>
+          <li><b>Wareneingang</b><span>gelieferte Menge mit Verfallsdatum und Charge, auch als Teillieferung. Überlieferung wird abgelehnt</span></li>
+          <li><b>Abgeschlossen</b><span>sobald alles da ist. Offene Restmengen lassen sich stornieren</span></li>
+        </ol>
+        <p>Mit dem Wareneingang steigt der Bestand sofort, und die Ampel springt auf Grün. Ein Fehlbestand aus „bitte zählen“ wird dabei ausgeglichen.</p>
+        <div class="tldr"><b>Kurz gesagt</b>Vorschlag → Entwurf → Rezept → Versand → Wareneingang, und jeder Schritt verändert den Bestand richtig.</div>
+      </div>
+    </section>
+
+    <section class="chapter" id="verabreichung" style="--sektion-farbe:#a86ae8">
+      <div class="chapter-kicker">Pflegealltag</div>
+      <h2>Verabreichung und Dokumentation</h2>
+      <div class="chapter-body">
+        <div class="seite-an-seite">
+          <figure class="shot handy">
+            <img src="bilder/medikation/handy.jpg" alt="Verabreichung auf dem Handy: Runde Mittags, je Bewohner Karten mit Gegeben-Status" loading="lazy" width="780" height="1688">
+            <figcaption>Runde „Mittags“ auf dem Handy</figcaption>
+          </figure>
+          <div>
+            <p>Die Pflegekraft wählt die <strong>Runde</strong> und tippt je Gabe auf „Gegeben“. Das spart Zeit, weil die App die Bewohner mit offenen Gaben zuerst zeigt und Bewohner mit nur Bedarfsmedikation danach.</p>
+            <ul>
+              <li><strong>Abweichung</strong> (verweigert, nicht gegeben, verworfen): nur mit Grund</li>
+              <li><strong>Bedarfsmedikation</strong>: mit Prüfung der Höchstdosis pro Tag, zu viel wird abgelehnt</li>
+              <li><strong>Doppelte Dokumentation</strong> derselben Gabe ist unmöglich</li>
+              <li><strong>Storno</strong> nur für eigene Einträge. Die Menge geht auf dieselbe Charge zurück</li>
+            </ul>
+          </div>
+        </div>
+        <p>
+          Besonders heikel ist die <strong>Dosisänderung</strong>. Würde die App einfach die alte Verordnung überschreiben, könnte
+          am selben Tag nach alter und neuer Dosis gegeben werden. Deshalb wird jede Änderung eine
+          <strong>neue Fassung ab einem Stichtag</strong>. Die alte Fassung endet am Vortag. Ist am Stichtag schon nach der alten Dosis
+          dokumentiert, lehnt die App die Änderung ab.
+        </p>
+        <div class="analogie">
+          <div class="sign">=</div>
+          <p><b>Wie ein Medikationsplan auf Papier:</b> Man streicht die alte Zeile mit Datum durch und schreibt die neue darunter, statt mit Tipp-Ex zu arbeiten. So bleibt erkennbar, was an welchem Tag galt.</p>
+        </div>
+        <div class="tldr"><b>Kurz gesagt</b>Schnell abhaken im Alltag, aber mit Sperren genau dort, wo Fehler gefährlich wären.</div>
+      </div>
+    </section>
+
+    <section class="chapter" id="technik" style="--sektion-farbe:#b77cf2">
+      <div class="chapter-kicker">Unter der Haube</div>
+      <h2>Technik und Sicherheit</h2>
+      <div class="chapter-body">
+        <div class="versus">
+          <div class="card">
+            <h4>Alte Version</h4>
+            <p>PHP mit einer JSON-Datei, ein gemeinsames Team-Passwort, Bestand von Hand gezählt.</p>
+          </div>
+          <div class="vs">→</div>
+          <div class="card highlight">
+            <h4>Profi-Version</h4>
+            <p>PHP 8.1+ mit SQLite (eine Datei, kein Datenbankserver), persönliche Konten mit Rollen, Buchungen statt Schätzwerten.</p>
+          </div>
+        </div>
+        <p style="margin-top:18px">
+          Warum <strong>SQLite</strong> statt JSON? Die Verabreichungsdoku erzeugt schnell zehntausende Einträge, und eine Gabe
+          muss gleichzeitig dokumentiert und abgebucht werden, ganz oder gar nicht. Das leisten nur Transaktionen.
+          SQLite bringt sie mit, braucht keinen Server und ist auf praktisch jedem PHP-Hosting vorhanden.
+        </p>
+        <ul>
+          <li><strong>Rollen:</strong> Pflegekraft (dokumentieren), Pflegefachkraft (Verordnungen, Bestand, Bestellung), Administration (Benutzer, Einstellungen)</li>
+          <li><strong>Anmeldung:</strong> persönliches Konto mit Handzeichen, Sperre nach 5 Fehlversuchen für 10 Minuten, Abmeldung nach 30 Minuten Inaktivität, Passwörter nur als Hash</li>
+          <li><strong>Formulare:</strong> CSRF-Schutz, alle Ausgaben maskiert, Datenbankzugriffe nur mit vorbereiteten Abfragen</li>
+          <li><strong>Browser:</strong> Content-Security-Policy (nur eigene Skripte), kein Einbetten in fremde Seiten, keine externen Schriften oder CDNs</li>
+          <li><strong>Datenschutz:</strong> keine Geburtsdaten. Die Datenbank kann außerhalb des Web-Ordners liegen</li>
+          <li><strong>Geräte:</strong> Monitor ohne Querscrollen, Handy mit Kartenansicht, als App auf den Startbildschirm legbar</li>
+        </ul>
+        <div class="tldr"><b>Kurz gesagt</b>Bewusst schlicht gebaut (PHP + eine Datenbankdatei), damit es auf normalem Webspace läuft, aber mit den Sicherungen, die bei Gesundheitsdaten dazugehören.</div>
+      </div>
+    </section>
+
+    <section class="chapter" id="tests" style="--sektion-farbe:#9459dc">
+      <div class="chapter-kicker">Qualität</div>
+      <h2>Wie geprüft wurde</h2>
+      <div class="chapter-body">
+        <p>Getestet wurde mit einer Demo-Einrichtung: 12 erfundene Bewohner, 44 Verordnungen und 28 Tage simulierte Gaben (rund 1.500 Einträge).</p>
+        <div class="pruef">
+          <div class="ok"><h4>Geprüft</h4>
+            <ul>
+              <li>alle Seiten ohne PHP-Fehler, lokal und auf dem Pi</li>
+              <li>kompletter Bestellablauf vom Vorschlag bis zum Abschluss, mit Teil- und Überlieferung</li>
+              <li>„Gegeben“ bucht wirklich ab, Storno bucht zurück</li>
+              <li>Inventur bei Betäubungsmitteln mit Mehr- und Minderbestand</li>
+              <li>Höchstdosis, Pflichtgrund, doppelte Doku und fremdes Storno werden abgelehnt</li>
+              <li>Rollen: Pflegekraft kommt nicht in Verwaltung und Bestellung</li>
+              <li>CSRF, Login-Sperre, geschützte Dateien, Start mit leerer Datenbank</li>
+              <li>Monitor 1440 px und Handy 375 px, alle Ausdrucke als PDF</li>
+            </ul>
+          </div>
+          <div class="offen"><h4>Noch nicht geprüft</h4>
+            <ul>
+              <li>echtes iPhone und iPad im Alltag</li>
+              <li>Mail-Versand an die Apotheke auf einem echten Gerät</li>
+              <li>Betrieb auf dem späteren Firmenserver</li>
+              <li>Praxistest durch Pflegekräfte und eine Prüfung durch eine Pflegefachkraft oder Apotheke</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tldr"><b>Kurz gesagt</b>Technisch durchgetestet, fachlich noch nicht im echten Pflegealltag erprobt.</div>
+      </div>
+    </section>
+
+    <section class="chapter" id="grenzen" style="--sektion-farbe:#ad72ee">
+      <div class="chapter-kicker">Ehrlich bleiben</div>
+      <h2>Grenzen und offene Punkte</h2>
+      <div class="chapter-body">
+        <ul>
+          <li><strong>Kein Medizinprodukt:</strong> Die App ist ein Organisationswerkzeug. Sie ersetzt keine ärztliche Verordnung und keine pharmazeutische Prüfung (z. B. Wechselwirkungen).</li>
+          <li><strong>Keine Schnittstellen:</strong> kein E-Rezept, keine direkte Apothekenanbindung, kein Datenimport aus einer Pflegesoftware. Bestellungen gehen als Liste oder Mail raus.</li>
+          <li><strong>Hosting:</strong> Echte Daten gehören auf einen Server der Firma mit HTTPS und einem Vertrag zur Auftragsverarbeitung, keinesfalls auf Schul-Webspace. Die Anleitung für Administratoren liegt dem Paket bei.</li>
+          <li><strong>Datenschutz:</strong> Es sind Gesundheitsdaten nach Art. 9 DSGVO. Vor dem Einsatz müssen Verzeichnis, Rechtekonzept und Sicherungen mit der Firma geklärt werden.</li>
+          <li><strong>Entscheidung offen:</strong> Gemeinsam ist zu klären, ob die Profi-Version die alte Ampel-Liste ersetzt oder ob die schlanke Version für den Einsatzzweck reicht.</li>
+        </ul>
+        <div class="tldr"><b>Kurz gesagt</b>Fertig zum Vorführen und Ausprobieren. Für echte Bewohnerdaten fehlen Server, Datenschutz-Klärung und ein Praxistest.</div>
+      </div>
+    </section>
+
+    <section class="chapter" id="demo" style="--sektion-farbe:#b06ef0">
+      <div class="chapter-kicker">Ausprobieren</div>
+      <h2>Demo ansehen</h2>
+      <div class="chapter-body">
+        <p>
+          Eine Demo-Version mit ausschließlich <strong>erfundenen Daten</strong> läuft auf Guidos eigenem Kleinserver im Heimnetz.
+          Unterwegs ist sie über einen verschlüsselten privaten Tunnel erreichbar. Sie ist nicht öffentlich im Internet.
+          Es gibt vier Demo-Konten, je eins pro Rolle. Die Zugangsdaten gibt Guido persönlich weiter.
+        </p>
+        <p>Gut zum Ausprobieren:</p>
+        <ol class="schritte klein">
+          <li><b>Als Pflegekraft</b><span>eine Runde unter „Verabreichung“ abhaken, eine Bedarfsgabe eintragen</span></li>
+          <li><b>Als Fachkraft</b><span>„Bestand &amp; Reichweite“ ansehen, dann Bestellvorschlag → Bestellung anlegen → Wareneingang</span></li>
+          <li><b>In der Bewohnerakte</b><span>eine Dosis ab morgen ändern und im Medikationsplan die zwei Fassungen ansehen</span></li>
+          <li><b>Unter „Berichte &amp; Druck“</b><span>Stellliste und Medikationsplan als PDF</span></li>
+        </ol>
+        <div class="tldr"><b>Kurz gesagt</b>Einfach durchklicken, es kann nichts kaputtgehen. Die Demo lässt sich jederzeit neu aufsetzen.</div>
+      </div>
+    </section>
+
+    <div class="section-label" id="glossar"><h3>Zum Nachschlagen</h3></div>
+    <div class="glossary-table">
+      <div class="scroll">
+        <table class="gloss">
+          <thead>
+            <tr><th>Begriff</th><th>Ebene</th><th>Kurz erklärt</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="term">Charge</td><td class="ebene">Bestand</td><td>Eine Lieferung eines Medikaments mit eigenem Verfallsdatum und eigener Chargennummer.</td></tr>
+            <tr><td class="term">FEFO</td><td class="ebene">Bestand</td><td>„First expired, first out“: Abgebucht wird zuerst, was zuerst verfällt.</td></tr>
+            <tr><td class="term">Aufbrauchfrist</td><td class="ebene">Bestand</td><td>Haltbarkeit nach dem Anbruch, z. B. bei Augentropfen oder Säften. Sie kann vor dem Verfallsdatum enden.</td></tr>
+            <tr><td class="term">BTM</td><td class="ebene">Recht</td><td>Betäubungsmittel. Jeder Zu- und Abgang muss lückenlos nachgewiesen werden.</td></tr>
+            <tr><td class="term">Bedarfsmedikation</td><td class="ebene">Pflege</td><td>Nur bei Bedarf gegeben (z. B. Schmerzmittel), mit Einzel- und Tageshöchstdosis.</td></tr>
+            <tr><td class="term">Stellliste</td><td class="ebene">Pflege</td><td>Ausdruck zum Vorbereiten (Stellen) der Medikamente je Bewohner und Tageszeit.</td></tr>
+            <tr><td class="term">N1 / N2 / N3</td><td class="ebene">Packung</td><td>Normgrößen für kleine, mittlere und große Packungen.</td></tr>
+            <tr><td class="term">SQLite</td><td class="ebene">Technik</td><td>Datenbank in einer einzigen Datei, ohne eigenen Server, mit Transaktionen.</td></tr>
+            <tr><td class="term">CSRF-Schutz</td><td class="ebene">Technik</td><td>Verhindert, dass eine fremde Webseite im Namen eines angemeldeten Nutzers Formulare abschickt.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer>
+      <p>Gebaut im Dezember 2026 als Weiterentwicklung der Medikamenten-Bestellung für eine Einrichtung der Altenpflege.
+      Alle Namen, Ärzte und Daten auf dieser Seite und in der Demo sind erfunden.</p>
+      <p class="credit">Zusammengestellt von Guido Walther mit Claude.</p>
+    </footer>
+  </main>
+</div>
+
+<script>
+  (function () {
+    // theme toggle
+    var root = document.documentElement;
+    var btn = document.getElementById('themeToggle');
+    var stored = null;
+    try { stored = localStorage.getItem('notiz-theme'); } catch (e) {}
+    if (stored) root.setAttribute('data-theme', stored);
+    btn.addEventListener('click', function () {
+      var current = root.getAttribute('data-theme');
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var effectiveCurrent = current || (prefersDark ? 'dark' : 'light');
+      var next = effectiveCurrent === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('notiz-theme', next); } catch (e) {}
+    });
+
+    // progress bar
+    var bar = document.getElementById('progress');
+    function updateProgress() {
+      var h = document.documentElement;
+      var scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+      bar.style.width = (isFinite(scrolled) ? scrolled : 0) + '%';
+    }
+    document.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+
+    // scrollspy
+    var sections = Array.from(document.querySelectorAll('section.chapter, .section-label'));
+    var routeLinks = Array.from(document.querySelectorAll('.route a'));
+    var chipLinks = Array.from(document.querySelectorAll('.chipnav a'));
+
+    function setActive(id) {
+      routeLinks.forEach(function (a) {
+        var isActive = a.getAttribute('href') === '#' + id;
+        a.classList.toggle('active', isActive);
+        if (isActive && a.dataset.color) a.style.setProperty('--sektion-farbe', a.dataset.color);
+      });
+      chipLinks.forEach(function (a) {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+      });
+    }
+
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) setActive(entry.target.id);
+      });
+    }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+
+    sections.forEach(function (s) { observer.observe(s); });
+  })();
+</script>
+</body>
+</html>
