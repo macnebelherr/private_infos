@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>So schützen wir die Erasmus-Daten</title>
+<style>
+:root { --text:#1f2433; --leise:#565f73; --papier:#f5f6fa; --linie:#d9deea; --marke:#2e2a5c;
+  --blau:#185fa5; --violett:#6236b5; --tuerkis:#0c6e6e; --orange:#a8480f; --gruen:#2c6a16; --gelb:#8a6100; --rot:#b3261e; }
+* { box-sizing:border-box; margin:0; }
+html { font-size:19px; }
+body { font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif; color:var(--text); background:var(--papier); line-height:1.5; }
+button { font:inherit; cursor:pointer; }
+:focus-visible { outline:3px solid #f0a020; outline-offset:2px; }
+.leiste { position:sticky; top:0; z-index:5; background:var(--marke); color:#fff; display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .8rem; padding:.55rem 1.2rem; }
+.leiste button { background:#fff; color:var(--marke); border:2px solid #fff; border-radius:10px; padding:.3rem .95rem; font-weight:600; font-size:.9rem; }
+.leiste button:disabled { opacity:.35; cursor:default; }
+#technik { margin-left:auto; background:transparent; color:#fff; border-color:#8d89c4; }
+#technik[aria-pressed=true] { background:#ffd76a; color:#2b2200; border-color:#ffd76a; }
+#stand { font-variant-numeric:tabular-nums; min-width:5.2rem; text-align:center; font-size:.9rem; }
+.balken { height:5px; background:#d5d8e6; } .balken i { display:block; height:100%; width:0; background:#f0a020; transition:width .25s; }
+.folie { display:none; --f:var(--marke); max-width:1240px; margin:0 auto; padding:1.7rem 1.4rem 3rem; }
+.folie.aktiv { display:block; }
+.marke { color:var(--f); font-weight:700; font-size:.85rem; letter-spacing:.03em; margin-bottom:.2rem; }
+h1 { font-size:2.5rem; line-height:1.12; color:var(--marke); letter-spacing:-.02em; }
+h2 { font-size:1.9rem; line-height:1.18; color:var(--f); letter-spacing:-.01em; margin-bottom:.5rem; }
+h3 { font-size:1.08rem; color:var(--f); margin-bottom:.2rem; }
+.kern { font-size:1.18rem; max-width:46rem; margin-bottom:1.1rem; }
+.zwei { display:block; }
+.raster { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14.5rem),1fr)); gap:.9rem; }
+.box { --f:inherit; background:color-mix(in srgb,var(--k,var(--marke)) 9%,#fff); border-left:6px solid var(--k,var(--marke)); border-radius:4px 12px 12px 4px; padding:.85rem 1.05rem; }
+.box h3 { color:var(--k,var(--marke)); }
+.box { hyphens:auto; }
+.box ul { padding-left:1.1rem; } .box li { margin:.15rem 0; }
+.b { --k:var(--blau); } .v { --k:var(--violett); } .t { --k:var(--tuerkis); } .o { --k:var(--orange); } .g { --k:var(--gruen); } .ge { --k:var(--gelb); } .r { --k:var(--rot); }
+.satz { margin-top:1.1rem; padding:.8rem 1.05rem; background:#fff; border:1px solid var(--linie); border-radius:12px; max-width:52rem; }
+.pille { display:inline-block; border-radius:99px; padding:.12rem .7rem; font-size:.78rem; font-weight:700; background:color-mix(in srgb,var(--k) 16%,#fff); color:var(--k); white-space:nowrap; }
+.techblock { display:none; background:#171b2e; color:#e5e9f7; border-radius:12px; padding:1rem 1.15rem; margin-top:1.2rem; font-size:.88rem; }
+.techblock h3 { color:#ffd76a; font-size:.98rem; } .techblock ul { padding-left:1.1rem; } .techblock li { margin:.3rem 0; } .techblock b { color:#fff; }
+code { font-family:"SF Mono",Menlo,Consolas,monospace; font-size:.92em; color:#a9e1ff; overflow-wrap:anywhere; }
+pre { background:#0c0f1d; border-radius:8px; padding:.65rem .8rem; margin:.55rem 0; font:.78rem/1.5 "SF Mono",Menlo,Consolas,monospace; color:#cfe8ff; white-space:pre-wrap; overflow-wrap:anywhere; }
+body.mit-technik .aktiv .techblock { display:block; }
+@media (min-width:1080px) { body.mit-technik .folie { max-width:1560px; } body.mit-technik .aktiv .zwei { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(330px,1fr); gap:1.3rem; align-items:start; } body.mit-technik .techblock { margin-top:0; } }
+.schrank { border:3px solid var(--k); border-radius:14px; background:#fff; padding:.8rem; }
+.schrank b.t1 { display:block; color:var(--k); margin-bottom:.4rem; }
+.fach { border-radius:7px; padding:.35rem .7rem; margin:.3rem 0; background:color-mix(in srgb,var(--k) 13%,#fff); border-left:5px solid var(--k); }
+.vergleich { display:grid; grid-template-columns:1fr 1.6fr; gap:1.4rem; } .vergleich > div > p { font-weight:700; margin-bottom:.4rem; }
+.paar { display:grid; grid-template-columns:1fr 1fr; gap:.8rem; }
+.wahl { display:flex; flex-wrap:wrap; gap:.5rem; margin:.3rem 0 .9rem; }
+.wahl button, .probe button { background:#fff; border:2px solid var(--f); color:var(--f); border-radius:10px; padding:.35rem .95rem; font-weight:600; }
+.wahl button[aria-pressed=true] { background:var(--f); color:#fff; }
+.akte { background:#fff; border:1px solid var(--linie); border-radius:14px; overflow:hidden; max-width:52rem; }
+.akte div { display:grid; grid-template-columns:12.5rem 1fr; gap:.8rem; padding:.55rem 1rem; border-top:1px solid var(--linie); } .akte div:first-child { border-top:0; }
+.akte span:first-child { color:var(--leise); } .akte .zu { font-family:Menlo,Consolas,monospace; font-size:.85rem; color:var(--violett); overflow-wrap:anywhere; } .akte .weg { color:var(--rot); font-weight:600; }
+.probe { background:#fff; border:1px solid var(--linie); border-radius:14px; padding:1rem 1.1rem; max-width:52rem; }
+.probe output { display:block; font-family:Menlo,Consolas,monospace; background:#f0ecfa; color:#3d1f7d; border-radius:9px; padding:.7rem .9rem; margin:.6rem 0; min-height:4.6rem; overflow-wrap:anywhere; }
+.probe .knoepfe { display:flex; flex-wrap:wrap; gap:.5rem; } .probe button:disabled { opacity:.4; cursor:default; }
+ol.weg { list-style:none; padding:0; display:grid; gap:.6rem; max-width:62rem; }
+ol.weg li { display:grid; grid-template-columns:2.3rem 1fr auto; gap:.8rem; align-items:center; background:#fff; border:1px solid var(--linie); border-left:6px solid var(--k); border-radius:4px 12px 12px 4px; padding:.55rem .9rem; }
+ol.weg i { font-style:normal; font-weight:800; font-size:1.35rem; color:var(--k); text-align:center; }
+ol.weg small { color:var(--leise); display:block; font-size:.85rem; }
+details { background:#fff; border:1px solid var(--linie); border-radius:12px; padding:.6rem 1rem; margin-bottom:.55rem; max-width:56rem; } summary { cursor:pointer; font-weight:600; } details p { margin-top:.4rem; }
+.titel { padding-top:2.6rem; } .titel .kern { margin-top:.8rem; }
+@media (max-width:760px) { html { font-size:17px; } h1 { font-size:2rem; } h2 { font-size:1.55rem; } .vergleich,.paar { grid-template-columns:1fr; } .akte div { grid-template-columns:1fr; gap:0; } ol.weg li { grid-template-columns:2rem 1fr; } ol.weg .pille { grid-column:2; justify-self:start; } .leiste { padding:.5rem .8rem; } #technik { margin-left:0; } }
+@media (min-width:1280px) and (min-height:760px) { html { font-size:23px; } .folie { max-width:1380px; } html:has(body.mit-technik) { font-size:20px; } }
+@media print { .leiste,.balken { display:none; } .folie { display:block; break-after:page; } .folie .techblock { display:block; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<nav class="leiste" aria-label="Folien">
+  <button id="zurueck" type="button">Zurück</button><span id="stand" aria-live="polite"></span><button id="vor" type="button">Weiter</button>
+  <button id="technik" type="button" aria-pressed="false">Technik einblenden</button>
+</nav>
+<div class="balken"><i id="fortschritt"></i></div>
+
+<main>
+<section class="folie titel"><div class="zwei"><div>
+  <p class="marke">Sicherheitskonzept für die Erasmus-Verwaltung</p>
+  <h1>So schützen wir die Erasmus-Daten</h1>
+  <p class="kern">Wer ins Ausland geht, vertraut uns viel an: Adresse, Bankverbindung, manchmal auch Angaben zur Gesundheit. Diese Folien zeigen, wie wir damit umgehen wollen.</p>
+  <div class="raster">
+    <div class="box b"><h3>Für alle</h3><p>Die Folien kommen ohne Fachbegriffe aus. Weiter geht es oben oder mit den Pfeiltasten.</p></div>
+    <div class="box ge"><h3>Für Technik-Interessierte</h3><p>Oben auf „Technik einblenden“ klicken. Dann steht auf jeder Folie, wie es im Einzelnen funktioniert.</p></div>
+    <div class="box o"><h3>Stand: Konzept</h3><p>Das ist der Plan. Einiges ist schon gebaut, der Tresor und das zweite Schloss kommen noch.</p></div>
+  </div></div>
+  <aside class="techblock"><h3>Technik in einem Satz</h3><p>PHP-Oberfläche auf dem Webspace, Zugriff auf die Liste über Microsoft Graph, besonders heikle Felder einzeln mit <b>libsodium</b> verschlüsselt, Schlüssel nur über das persönliche Passwort zugänglich.</p></aside>
+</div></section>
+
+<section class="folie"><div class="zwei"><div>
+  <p class="marke">Ausgangspunkt</p>
+  <h2>Nicht alle Daten sind gleich heikel</h2>
+  <p class="kern">Eine Klassenbezeichnung ist etwas anderes als eine Kontonummer. Deshalb teilen wir die Angaben in drei Stufen ein.</p>
+  <div class="raster">
+    <div class="box g"><h3>Stufe 1: Arbeitsdaten</h3><ul><li>Klasse und Beruf</li><li>Zielland und Reisezeit</li><li>Partnerbetrieb</li></ul><p><b>Braucht das ganze Team.</b></p></div>
+    <div class="box ge"><h3>Stufe 2: Persönliche Daten</h3><ul><li>Name, Geburtsdatum</li><li>Adresse, Telefon, E-Mail</li><li>Kontakt der Eltern</li></ul><p><b>Nur für das Team.</b></p></div>
+    <div class="box r"><h3>Stufe 3: Besonders heikel</h3><ul><li>Bankverbindung</li><li>Angaben zur Gesundheit</li><li>Gründe für besondere Förderung</li></ul><p><b>Nur für wenige Personen.</b></p></div>
+  </div>
+  <p class="satz"><b>Die wichtigste Regel:</b> Was wir nicht brauchen, fragen wir gar nicht erst ab. Was nicht da ist, kann auch nicht verloren gehen.</p></div>
+  <aside class="techblock"><h3>Technik: Einstufung</h3><ul><li>Gesundheitsangaben sind besondere Kategorien nach <b>Art. 9 DSGVO</b>.</li><li>„Nur das Nötige“ heißt <b>Datenminimierung</b> (Art. 5 Abs. 1 lit. c DSGVO).</li><li>Im Programm trägt jedes Feld seine Schutzstufe im Feldkatalog. Danach richtet sich, wer es bekommt:</li></ul><pre>'iban'          => [… 'bank' => true],
+'chancen_grund' => [… 'vertraulich' => true],</pre></aside>
+</div></section>
+
+<section class="folie"><div class="zwei"><div>
+  <p class="marke">Die Grundidee</p>
+  <h2>Aus einem Schrank werden Schrank und Tresor</h2>
+  <p class="kern">Bisher steht alles zusammen in einer gemeinsamen Liste. Künftig trennen wir: Die Arbeitsdaten bleiben im Schrank, das Heikle kommt in den Tresor.</p>
+  <div class="vergleich">
+    <div><p>Bisher</p><div class="schrank" style="--k:#6b7280"><b class="t1">Eine Liste für alles</b><div class="fach g">Arbeitsdaten</div><div class="fach ge">Persönliche Daten</div><div class="fach r">Bank und Gesundheit</div></div></div>
+    <div><p>Künftig</p><div class="paar"><div class="schrank b"><b class="t1">Schrank</b><div class="fach g">Arbeitsdaten</div><div class="fach ge">Persönliche Daten</div><p>Zugang: nur das Team</p></div><div class="schrank v"><b class="t1">Tresor</b><div class="fach r">Bank und Gesundheit</div><p>Zugang: nur wenige Personen, mit eigenem Schlüssel</p></div></div></div>
+  </div>
+  <p class="satz"><b>Für das Team bleibt es einfach:</b> Schrank und Tresor erscheinen in derselben Oberfläche. Man muss nicht an zwei Stellen suchen.</p></div>
+  <aside class="techblock"><h3>Technik: getrennte Speicherorte</h3><ul><li><b>Schrank:</b> SharePoint-Liste, Zugriff auf eine kleine Gruppe begrenzt.</li><li><b>Tresor (geplant):</b> verschlüsselte Dateien auf dem Webspace, verknüpft nur über die Eintragsnummer, ohne Namen.</li><li>Eine Datenbank ist möglich, macht es aber nicht von selbst sicherer. Entscheidend ist die Verschlüsselung <b>vor</b> dem Speichern.</li><li>Altwerte müssen auch aus <b>Versionsverlauf und Papierkorb</b> der Liste verschwinden.</li></ul></aside>
+</div></section>
+
+<section class="folie" style="--f:var(--blau)"><div class="zwei"><div>
+  <p class="marke">Baustein 1: der Zutritt</p>
+  <h2>Hinein kommt nur, wer es für die Arbeit braucht</h2>
+  <p class="kern">Nicht jeder im Lehrerzimmer hat einen Schlüssel für das Sekretariat. Genauso ist es hier.</p>
+  <div class="raster">
+    <div class="box b"><h3>Ein eigener Zugang für jede Person</h3><p>Kein gemeinsames Passwort. Verlässt jemand das Team, wird nur dieser eine Zugang gelöscht.</p></div>
+    <div class="box b"><h3>Zwei Rollen</h3><p><b>Mitarbeit</b> sieht, was für Planung und Reise nötig ist. <b>Koordination</b> darf zusätzlich an den Tresor.</p></div>
+    <div class="box b"><h3>Ein Protokoll</h3><p>Es wird festgehalten, wer Bankdaten geöffnet und wer etwas geändert hat.</p></div>
+  </div>
+  <p class="satz"><b>Erster Schritt:</b> Wir stellen fest, wer heute an die Liste kommt, und begrenzen den Zugang auf das Team.</p></div>
+  <aside class="techblock"><h3>Technik: Rechte</h3><ul><li>Rollen werden <b>auf dem Server</b> geprüft. Gesperrte Felder werden gar nicht erst an den Browser geschickt.</li><li>Die Oberfläche greift über Microsoft Graph mit dem Recht <code>Sites.Selected</code> zu, also nur auf eine einzige Website.</li><li>In SharePoint: eigene Berechtigungen für die Liste statt geerbter Rechte.</li><li>Fehlversuche bei der Anmeldung führen zu einer Sperre. Formulare sind gegen untergeschobene Anfragen geschützt (<b>CSRF-Token</b>).</li></ul></aside>
+</div></section>
+
+<section class="folie" style="--f:var(--violett)"><div class="zwei"><div>
+  <p class="marke">Baustein 2: der Tresor</p>
+  <h2>Ohne Schlüssel ist es nur Buchstabensalat</h2>
+  <p class="kern">Verschlüsseln heißt: Aus lesbarem Text wird Unsinn, den nur der passende Schlüssel zurückverwandelt. Probiert es aus.</p>
+  <div class="probe">
+    <p><b>Beispiel (erfunden):</b></p><output id="p-text" aria-live="polite">IBAN DE00 1234 5678 9012 3456 00</output>
+    <div class="knoepfe"><button type="button" id="p-zu">Verschlüsseln</button><button type="button" id="p-falsch" disabled>Mit falschem Passwort öffnen</button><button type="button" id="p-auf" disabled>Mit richtigem Passwort öffnen</button></div>
+    <p id="p-info" style="margin-top:.6rem;color:var(--leise)">So sähe die Angabe ohne Tresor aus: für alle lesbar.</p>
+  </div>
+  <p class="satz"><b>Das heißt:</b> Wer die gespeicherte Datei stiehlt, hat nichts davon. Auch der Anbieter des Webspace kann aus der Datei nichts lesen.</p></div>
+  <aside class="techblock"><h3>Technik: Verschlüsselung</h3><ul><li><b>Speichern:</b> versiegelt mit einem öffentlichen Schlüssel (X25519, <code>crypto_box_seal</code>). Damit kann man einwerfen, aber nicht lesen.</li><li><b>Öffnen:</b> nur mit dem privaten Schlüssel. Er liegt selbst verschlüsselt vor (XSalsa20-Poly1305), der Schlüssel dazu entsteht per <b>Argon2id</b> aus dem Passwort.</li></ul><pre>// einwerfen
+sodium_crypto_box_seal($iban, $oeffentlich);
+
+// Passwort wird zum Schlüssel
+sodium_crypto_pwhash(32, $passwort, $salz, …);</pre><p>Diese Bausteine sind schon programmiert. Die Vorführung links rechnet echt, nutzt aber AES-GCM im Browser. Übertragen wird dabei nichts.</p></aside>
+</div></section>
+
+<section class="folie" style="--f:var(--tuerkis)"><div class="zwei"><div>
+  <p class="marke">Baustein 3: der Weg</p>
+  <h2>Unterwegs im verschlossenen Umschlag</h2>
+  <p class="kern">Eine Postkarte kann jeder lesen, einen verschlossenen Brief nicht. Alle Daten reisen bei uns als verschlossener Brief.</p>
+  <div class="raster">
+    <div class="box t"><h3>1. Eingeben</h3><p>Bankverbindung und Gesundheitsangaben kommen über ein eigenes, geschütztes Formular.</p></div>
+    <div class="box t"><h3>2. Übertragen</h3><p>Der Weg vom Handy zum Server ist verschlüsselt. Man erkennt es am „https“ in der Adresse.</p></div>
+    <div class="box t"><h3>3. Einwerfen</h3><p>Das Formular funktioniert wie ein Briefkasten: Jeder kann einwerfen, aber nur mit Schlüssel kommt man an den Inhalt.</p></div>
+  </div>
+  <p class="satz"><b>Wichtig für alle:</b> Der beste Tresor hilft nicht, wenn dieselbe IBAN zusätzlich per E-Mail oder im Chat verschickt wird.</p></div>
+  <aside class="techblock"><h3>Technik: Transport und Ablage</h3><ul><li><b>HTTPS/TLS</b>, Aufrufe ohne https werden umgeleitet.</li><li>Cookies mit <code>Secure</code>, <code>HttpOnly</code> und <code>SameSite</code>, dazu eine strenge <b>Content-Security-Policy</b>.</li><li>Der Ordner mit den Dateien ist über <code>.htaccess</code> für das Internet gesperrt:</li></ul><pre>Require all denied</pre><p>Ein direkter Aufruf endet mit „403 Forbidden“. Die <code>.htaccess</code> ist nur das Türschild. Selbst wenn sie ausfällt, bleiben die Tresordateien verschlüsselt.</p></aside>
+</div></section>
+
+<section class="folie" style="--f:var(--orange)"><div class="zwei"><div>
+  <p class="marke">Baustein 4: die Tür</p>
+  <h2>Zwei Schlösser statt einem</h2>
+  <p class="kern">Passwörter werden erraten, abgeschrieben oder gestohlen. Deshalb kommt ein zweites Schloss dazu, wie beim Online-Banking.</p>
+  <div class="raster">
+    <div class="box o"><h3>Schloss 1: etwas, das ich weiß</h3><p>Mein persönliches Passwort.</p></div>
+    <div class="box o"><h3>Schloss 2: etwas, das ich habe</h3><p>Mein Handy. Es zeigt einen Code, der alle 30 Sekunden wechselt.</p></div>
+    <div class="box o"><h3>Extra-Schloss am Tresor</h3><p>Vor den Bankdaten wird das Passwort noch einmal abgefragt. Nach fünf Minuten schließt der Tresor von selbst.</p></div>
+  </div>
+  <p class="satz"><b>Das heißt:</b> Ein gestohlenes Passwort allein reicht nicht mehr aus.</p></div>
+  <aside class="techblock"><h3>Technik: zweiter Faktor (geplant)</h3><ul><li><b>TOTP</b> nach RFC 6238, funktioniert mit üblichen Authenticator-Apps und ohne SMS.</li><li>Einmal-Ersatzcodes für den Fall, dass ein Handy verloren geht.</li><li>Schon vorhanden: automatische Abmeldung nach 30 Minuten ohne Aktivität und erneute Passwortabfrage vor den Bankdaten.</li></ul></aside>
+</div></section>
+
+<section class="folie"><div class="zwei"><div>
+  <p class="marke">Zum Ausprobieren</p>
+  <h2>Wer sieht was?</h2>
+  <p class="kern">Wählt eine Person aus. Darunter steht, was sie nach dem Umbau von einem erfundenen Eintrag sehen kann.</p>
+  <div class="wahl" id="rollen"></div>
+  <div class="akte" id="akte" aria-live="polite"></div>
+  <p class="satz" id="rollen-satz"></p></div>
+  <aside class="techblock"><h3>Technik: Wer hat welchen Schlüssel?</h3><ul><li><b>Mitarbeit</b> besitzt keine Kopie des Tresorschlüssels. Die Sperre ist also nicht nur eine Einstellung, sondern steckt in der Verschlüsselung.</li><li><b>Webspace-Anbieter:</b> Die Tresordateien sind nur Geheimtext. Die Schrankdaten liegen nicht dauerhaft auf dem Webspace, sie laufen beim Anzeigen durch.</li><li><b>Ehrliche Grenze:</b> Beim Öffnen liegt der Klartext kurz im Arbeitsspeicher des Servers. Gegen einen vollständig übernommenen Server hilft Verschlüsselung der Dateien nur begrenzt.</li></ul></aside>
+</div></section>
+
+<section class="folie"><div class="zwei"><div>
+  <p class="marke">Für den Ernstfall</p>
+  <h2>Was ist, wenn etwas schiefgeht?</h2>
+  <p class="kern">Hundertprozentige Sicherheit gibt es nicht. Aber wir können dafür sorgen, dass ein Fehler nicht gleich zur Katastrophe wird.</p>
+  <div class="raster">
+    <div class="box b"><h3>Passwort vergessen</h3><p>Eine zweite Person aus der Koordination setzt es zurück.</p></div>
+    <div class="box o"><h3>Handy verloren</h3><p>Zugang sperren, neues Handy anmelden. Das Passwort allein öffnet nichts.</p></div>
+    <div class="box v"><h3>Datei gestohlen</h3><p>Der Inhalt des Tresors bleibt unlesbar.</p></div>
+    <div class="box g"><h3>Alle Passwörter weg</h3><p>Ein Notfallcode liegt auf Papier im Schultresor.</p></div>
+    <div class="box t"><h3>Server ausgefallen</h3><p>Es gibt Sicherungskopien. Auch sie sind verschlüsselt.</p></div>
+    <div class="box r"><h3>Echte Datenpanne</h3><p>Sofort Schulleitung und Datenschutzbeauftragte informieren. Es gelten kurze Meldefristen.</p></div>
+  </div></div>
+  <aside class="techblock"><h3>Technik: Notfall</h3><ul><li>Der Notfallcode öffnet eine eigene, verschlüsselte Kopie der Schlüssel. Er wird nur einmal angezeigt.</li><li>Sind alle Passwörter <b>und</b> der Code verloren, sind die Tresordaten endgültig weg. Eine Hintertür gibt es nicht.</li><li>Sicherungen gehören zusätzlich an einen zweiten Ort (geplant).</li><li>Meldung an die Aufsichtsbehörde möglichst binnen <b>72 Stunden</b> (Art. 33 DSGVO).</li></ul></aside>
+</div></section>
+
+<section class="folie"><div class="zwei"><div>
+  <p class="marke">Der Fahrplan</p>
+  <h2>So kommen wir dorthin</h2>
+  <p class="kern">Schritt für Schritt. Der laufende Betrieb geht dabei weiter.</p>
+  <ol class="weg">
+    <li class="b"><i>1</i><span><b>Zugang klären und begrenzen</b><small>Wer kommt heute an die Liste, wer braucht sie wirklich?</small></span><span class="pille">Administration</span></li>
+    <li class="r"><i>2</i><span><b>Prüfen lassen</b><small>Konzept, Löschfristen und bestehenden Anbietervertrag mit dem Datenschutz abstimmen</small></span><span class="pille">Schulleitung und Datenschutz</span></li>
+    <li class="v"><i>3</i><span><b>Tresor und zweites Schloss bauen</b><small>Zuerst nur mit erfundenen Daten testen</small></span><span class="pille">Technik</span></li>
+    <li class="t"><i>4</i><span><b>Heikle Daten umziehen</b><small>Übertragen, kontrollieren, dann in der alten Liste vollständig löschen</small></span><span class="pille">Technik und Koordination</span></li>
+    <li class="g"><i>5</i><span><b>Kurze Einweisung und Start</b><small>Danach einmal im Jahr: Zugänge prüfen, Altes löschen</small></span><span class="pille">Ganzes Team</span></li>
+  </ol></div>
+  <aside class="techblock"><h3>Technik: Reihenfolge</h3><ul><li>Schritt 1 wirkt sofort und braucht keine neue Software.</li><li>Vor Schritt 4 eine verschlüsselte Sicherung anlegen, danach Stichproben vergleichen und erst dann löschen.</li><li>Das Anmeldeformular muss <b>vorher</b> umgestellt sein, sonst landen neue Bankdaten wieder in der Liste.</li><li>Dokumente: Verarbeitungsverzeichnis (Art. 30), Auftragsverarbeitung (Art. 28), Prüfung der Folgenabschätzung (Art. 35 DSGVO).</li></ul></aside>
+</div></section>
+
+<section class="folie"><div class="zwei"><div>
+  <p class="marke">Fragen und Antworten</p>
+  <h2>Was ihr vielleicht noch wissen wollt</h2>
+  <details open><summary>Wird die Arbeit dadurch komplizierter?</summary><p>Kaum. Beim Anmelden kommt ein Code vom Handy dazu. Sonst bleibt alles in einer Oberfläche.</p></details>
+  <details><summary>Kann der Anbieter des Webspace mitlesen?</summary><p>Den Inhalt der Tresordateien nicht, sie sind verschlüsselt. Zusätzlich regelt ein Vertrag zur Auftragsverarbeitung, dass der Anbieter Daten nur in unserem Auftrag verarbeiten darf.</p></details>
+  <details><summary>Warum nicht einfach eine Excel-Datei mit Passwort?</summary><p>Sie wird kopiert, verschickt und vergessen. Niemand weiß dann, wer sie noch hat. Außerdem kennen alle dasselbe Passwort.</p></details>
+  <details><summary>Wie lange werden die Daten aufbewahrt?</summary><p>So lange, wie Förderung und Abrechnung es verlangen. Die genauen Fristen legen wir mit dem Datenschutz fest. Bank- und Gesundheitsangaben sollen möglichst früh gelöscht werden.</p></details>
+  <details><summary>Was kann ich selbst tun?</summary><p>Passwort nicht weitergeben, Bildschirm sperren, keine Bankdaten per E-Mail oder Chat verschicken und bei einem komischen Gefühl lieber einmal zu viel nachfragen.</p></details>
+  <p class="satz"><b>Zum Mitnehmen:</b> Wenig sammeln, Zugang begrenzen, Heikles verschlüsseln, rechtzeitig löschen.</p></div>
+  <aside class="techblock"><h3>Technik: Stand in Kürze</h3><ul><li><b>Vorhanden:</b> Rollen, Protokoll, Verschlüsselungs-Bausteine, https-Umleitung, gesperrte Ordner, automatische Abmeldung.</li><li><b>Geplant:</b> Tresor für Bank- und Gesundheitsangaben, eigenes Formular, zweiter Faktor, Sicherung an zweitem Ort, Löschkonzept.</li><li><b>Noch zu klären:</b> Zugriffsrechte der Liste, Rechtsgrundlagen, Fristen.</li></ul></aside>
+</div></section>
+</main>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s), folien = [...document.querySelectorAll('.folie')];
+  let nr = Math.min(folien.length, Math.max(1, parseInt(location.hash.slice(1), 10) || 1)) - 1;
+  function zeige(n) {
+    nr = Math.max(0, Math.min(folien.length - 1, n));
+    folien.forEach((f, i) => f.classList.toggle('aktiv', i === nr));
+    $('#stand').textContent = (nr + 1) + ' von ' + folien.length;
+    $('#fortschritt').style.width = ((nr + 1) / folien.length * 100) + '%';
+    $('#zurueck').disabled = nr === 0; $('#vor').disabled = nr === folien.length - 1;
+    history.replaceState(null, '', '#' + (nr + 1)); scrollTo(0, 0);
+  }
+  $('#vor').onclick = () => zeige(nr + 1); $('#zurueck').onclick = () => zeige(nr - 1);
+  addEventListener('hashchange', () => zeige((parseInt(location.hash.slice(1), 10) || 1) - 1));
+  addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); zeige(nr + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); zeige(nr - 1); }
+  });
+  $('#technik').onclick = () => {
+    const an = document.body.classList.toggle('mit-technik');
+    $('#technik').setAttribute('aria-pressed', an); $('#technik').textContent = an ? 'Technik ausblenden' : 'Technik einblenden';
+  };
+
+  // Vorführung: echte Verschlüsselung im Browser, nichts wird übertragen
+  const klar = $('#p-text').textContent, salz = crypto.getRandomValues(new Uint8Array(16));
+  let paket = null;
+  const schluessel = async (pw) => crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salz, iterations: 200000, hash: 'SHA-256' },
+    await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  const knoepfe = (zu) => { $('#p-zu').disabled = zu; $('#p-falsch').disabled = $('#p-auf').disabled = !zu; };
+  $('#p-zu').onclick = async () => {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const daten = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await schluessel('richtig'), new TextEncoder().encode(klar)));
+    paket = { iv, daten }; $('#p-text').textContent = btoa(String.fromCharCode(...daten)); knoepfe(true);
+    $('#p-info').textContent = 'So liegt die Angabe im Tresor. Bei jedem Verschlüsseln sieht sie anders aus.';
+  };
+  const oeffnen = async (pw) => {
+    try {
+      const k = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: paket.iv }, await schluessel(pw), paket.daten);
+      $('#p-text').textContent = new TextDecoder().decode(k); knoepfe(false);
+      $('#p-info').textContent = 'Richtiges Passwort: Die Angabe ist wieder lesbar.';
+    } catch { $('#p-info').textContent = 'Falsches Passwort: Der Tresor bleibt zu. Es gibt nicht einmal einen Teil des Inhalts.'; }
+  };
+  $('#p-falsch').onclick = () => oeffnen('falsch'); $('#p-auf').onclick = () => oeffnen('richtig');
+
+  // Wer sieht was?
+  const zu = 'v1s.9fKx2QmT7dLw…', weg = ['weg', 'nicht sichtbar'];
+  const felder = ['Name', 'Zielland', 'Telefon', 'Bankverbindung', 'Gesundheit'];
+  const offen = ['Mia Beispiel', 'Norwegen, 14 Tage', '0123 456789'], heikel = ['DE00 1234 5678 9012 3456 00', 'Allergie, Notfallmedikament'];
+  const rollen = {
+    'Mitarbeit im Team': [[...offen, weg, weg], 'Die Mitarbeit plant Reise und Unterlagen. Dafür braucht sie keine Kontonummer.'],
+    'Koordination': [[...offen, ...heikel], 'Die Koordination zahlt die Förderung aus. Sie öffnet den Tresor mit ihrem Passwort, die Bankdaten nur für fünf Minuten. Das Ansehen der Bankdaten wird protokolliert.'],
+    'Kollegium': [[weg, weg, weg, weg, weg], 'Wer nicht zum Team gehört, hat keinen Zugang.'],
+    'Webspace-Anbieter': [[weg, weg, weg, ['zu', zu], ['zu', zu]], 'In den gespeicherten Tresordateien findet der Anbieter nur Buchstabensalat.'],
+    'Dieb einer Tresordatei': [[weg, weg, weg, ['zu', zu], ['zu', zu]], 'Ohne Schlüssel ist die Beute wertlos. Es steht nicht einmal ein Name dabei.']
+  };
+  const waehle = (name) => {
+    [...$('#rollen').children].forEach((b) => b.setAttribute('aria-pressed', b.textContent === name));
+    $('#akte').replaceChildren(...felder.map((f, i) => {
+      const w = rollen[name][0][i], d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span');
+      a.textContent = f; b.textContent = Array.isArray(w) ? w[1] : w; if (Array.isArray(w)) b.className = w[0]; d.append(a, b); return d;
+    }));
+    $('#rollen-satz').textContent = rollen[name][1];
+  };
+  Object.keys(rollen).forEach((n) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => waehle(n); $('#rollen').append(b); });
+  waehle('Mitarbeit im Team'); zeige(nr);
+})();
+</script>
+</body>
+</html>
