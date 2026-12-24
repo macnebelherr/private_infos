@@ -92,8 +92,8 @@ details { background:#fff; border:1px solid var(--linie); border-radius:12px; pa
   <h2>Nicht alle Daten sind gleich heikel</h2>
   <p class="kern">Eine Klassenbezeichnung ist etwas anderes als eine Kontonummer. Deshalb teilen wir die Angaben in drei Stufen ein.</p>
   <div class="raster">
-    <div class="box g"><h3>Stufe 1: Arbeitsdaten</h3><ul><li>Klasse und Beruf</li><li>Zielland und Reisezeit</li><li>Partnerbetrieb</li></ul><p><b>Braucht das ganze Team.</b></p></div>
-    <div class="box ge"><h3>Stufe 2: Persönliche Daten</h3><ul><li>Name, Geburtsdatum</li><li>Adresse, Telefon, E-Mail</li><li>Kontakt der Eltern</li></ul><p><b>Nur für das Team.</b></p></div>
+    <div class="box g"><h3>Stufe 1: Arbeitsdaten</h3><ul><li>Klasse und Beruf</li><li>Zielland und Reisezeit</li><li>Partnerbetrieb</li></ul><p><b>Für die Planung nötig.</b></p></div>
+    <div class="box ge"><h3>Stufe 2: Persönliche Daten</h3><ul><li>Name, Geburtsdatum</li><li>Adresse, Telefon, E-Mail</li><li>Kontakt der Eltern</li></ul><p><b>Nur für benannte Personen.</b></p></div>
     <div class="box r"><h3>Stufe 3: Besonders heikel</h3><ul><li>Bankverbindung</li><li>Angaben zur Gesundheit</li><li>Gründe für besondere Förderung</li></ul><p><b>Nur für wenige Personen.</b></p></div>
   </div>
   <p class="satz"><b>Die wichtigste Regel:</b> Was wir nicht brauchen, fragen wir gar nicht erst ab. Was nicht da ist, kann auch nicht verloren gehen.</p></div>
@@ -107,7 +107,7 @@ details { background:#fff; border:1px solid var(--linie); border-radius:12px; pa
   <p class="kern">Bisher steht alles zusammen in einer gemeinsamen Liste. Künftig trennen wir: Die Arbeitsdaten bleiben im Schrank, das Heikle kommt in den Tresor.</p>
   <div class="vergleich">
     <div><p>Bisher</p><div class="schrank" style="--k:#6b7280"><b class="t1">Eine Liste für alles</b><div class="fach g">Arbeitsdaten</div><div class="fach ge">Persönliche Daten</div><div class="fach r">Bank und Gesundheit</div></div></div>
-    <div><p>Künftig</p><div class="paar"><div class="schrank b"><b class="t1">Schrank</b><div class="fach g">Arbeitsdaten</div><div class="fach ge">Persönliche Daten</div><p>Zugang: nur das Team</p></div><div class="schrank v"><b class="t1">Tresor</b><div class="fach r">Bank und Gesundheit</div><p>Zugang: nur wenige Personen, mit eigenem Schlüssel</p></div></div></div>
+    <div><p>Künftig</p><div class="paar"><div class="schrank b"><b class="t1">Schrank</b><div class="fach g">Arbeitsdaten</div><div class="fach ge">Persönliche Daten</div><p>Zugang: nur benannte Personen</p></div><div class="schrank v"><b class="t1">Tresor</b><div class="fach r">Bank und Gesundheit</div><p>Zugang: nur wenige Personen, mit eigenem Schlüssel</p></div></div></div>
   </div>
   <p class="satz"><b>Für das Team bleibt es einfach:</b> Schrank und Tresor erscheinen in derselben Oberfläche. Man muss nicht an zwei Stellen suchen.</p></div>
   <aside class="techblock"><h3>Technik: getrennte Speicherorte</h3><ul><li><b>Schrank:</b> SharePoint-Liste, Zugriff auf eine kleine Gruppe begrenzt.</li><li><b>Tresor (geplant):</b> verschlüsselte Dateien auf dem Webspace, verknüpft nur über die Eintragsnummer, ohne Namen.</li><li>Eine Datenbank ist möglich, macht es aber nicht von selbst sicherer. Entscheidend ist die Verschlüsselung <b>vor</b> dem Speichern.</li><li>Altwerte müssen auch aus <b>Versionsverlauf und Papierkorb</b> der Liste verschwinden.</li></ul></aside>
@@ -122,7 +122,7 @@ details { background:#fff; border:1px solid var(--linie); border-radius:12px; pa
     <div class="box b"><h3>Zwei Rollen</h3><p><b>Mitarbeit</b> sieht, was für Planung und Reise nötig ist. <b>Koordination</b> darf zusätzlich an den Tresor.</p></div>
     <div class="box b"><h3>Ein Protokoll</h3><p>Es wird festgehalten, wer Bankdaten geöffnet und wer etwas geändert hat.</p></div>
   </div>
-  <p class="satz"><b>Erster Schritt:</b> Wir stellen fest, wer heute an die Liste kommt, und begrenzen den Zugang auf das Team.</p></div>
+  <p class="satz"><b>Erster Schritt:</b> Wir stellen fest, wer heute an die Liste kommt, und begrenzen den Zugang auf wenige benannte Personen.</p></div>
   <aside class="techblock"><h3>Technik: Rechte</h3><ul><li>Rollen werden <b>auf dem Server</b> geprüft. Gesperrte Felder werden gar nicht erst an den Browser geschickt.</li><li>Die Oberfläche greift über Microsoft Graph mit dem Recht <code>Sites.Selected</code> zu, also nur auf eine einzige Website.</li><li>In SharePoint: eigene Berechtigungen für die Liste statt geerbter Rechte.</li><li>Fehlversuche bei der Anmeldung führen zu einer Sperre. Formulare sind gegen untergeschobene Anfragen geschützt (<b>CSRF-Token</b>).</li></ul></aside>
 </div></section>
 
@@ -203,7 +203,7 @@ sodium_crypto_pwhash(32, $passwort, $salz, …);</pre><p>Diese Bausteine sind sc
     <li class="r"><i>2</i><span><b>Prüfen lassen</b><small>Konzept, Löschfristen und bestehenden Anbietervertrag mit dem Datenschutz abstimmen</small></span><span class="pille">Schulleitung und Datenschutz</span></li>
     <li class="v"><i>3</i><span><b>Tresor und zweites Schloss bauen</b><small>Zuerst nur mit erfundenen Daten testen</small></span><span class="pille">Technik</span></li>
     <li class="t"><i>4</i><span><b>Heikle Daten umziehen</b><small>Übertragen, kontrollieren, dann in der alten Liste vollständig löschen</small></span><span class="pille">Technik und Koordination</span></li>
-    <li class="g"><i>5</i><span><b>Kurze Einweisung und Start</b><small>Danach einmal im Jahr: Zugänge prüfen, Altes löschen</small></span><span class="pille">Ganzes Team</span></li>
+    <li class="g"><i>5</i><span><b>Kurze Einweisung und Start</b><small>Danach einmal im Jahr: Zugänge prüfen, Altes löschen</small></span><span class="pille">Benannte Personen</span></li>
   </ol></div>
   <aside class="techblock"><h3>Technik: Reihenfolge</h3><ul><li>Schritt 1 wirkt sofort und braucht keine neue Software.</li><li>Vor Schritt 4 eine verschlüsselte Sicherung anlegen, danach Stichproben vergleichen und erst dann löschen.</li><li>Das Anmeldeformular muss <b>vorher</b> umgestellt sein, sonst landen neue Bankdaten wieder in der Liste.</li><li>Dokumente: Verarbeitungsverzeichnis (Art. 30), Auftragsverarbeitung (Art. 28), Prüfung der Folgenabschätzung (Art. 35 DSGVO).</li></ul></aside>
 </div></section>
@@ -273,7 +273,7 @@ sodium_crypto_pwhash(32, $passwort, $salz, …);</pre><p>Diese Bausteine sind sc
   const rollen = {
     'Mitarbeit im Team': [[...offen, weg, weg], 'Die Mitarbeit plant Reise und Unterlagen. Dafür braucht sie keine Kontonummer.'],
     'Koordination': [[...offen, ...heikel], 'Die Koordination zahlt die Förderung aus. Sie öffnet den Tresor mit ihrem Passwort, die Bankdaten nur für fünf Minuten. Das Ansehen der Bankdaten wird protokolliert.'],
-    'Kollegium': [[weg, weg, weg, weg, weg], 'Wer nicht zum Team gehört, hat keinen Zugang.'],
+    'Kollegium': [[weg, weg, weg, weg, weg], 'Wer nicht ausdrücklich benannt ist, hat keinen Zugang.'],
     'Webspace-Anbieter': [[weg, weg, weg, ['zu', zu], ['zu', zu]], 'In den gespeicherten Tresordateien findet der Anbieter nur Buchstabensalat.'],
     'Dieb einer Tresordatei': [[weg, weg, weg, ['zu', zu], ['zu', zu]], 'Ohne Schlüssel ist die Beute wertlos. Es steht nicht einmal ein Name dabei.']
   };
