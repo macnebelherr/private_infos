@@ -2,6 +2,42 @@
 // sondern filme.json ändern und das Skript mit --nur-js laufen lassen.
 window.FILME = [
   {
+    "id": "mathe-rundgang",
+    "titel": "Mathe online: So findest du dich zurecht",
+    "kategorie": "erklaerfilm",
+    "datum": "2026-12-30",
+    "text": "Rundgang durch die Mathe-Seiten im Unterrichtsportal: Thema finden, Auftrag lesen, lernen, üben, testen und abgeben.",
+    "fassungen": [
+      {
+        "label": "Quer 16:9",
+        "datei": "filme/mathe-rundgang.mp4",
+        "bild": "filme/mathe-rundgang.jpg",
+        "breite": 1280,
+        "hoehe": 720,
+        "sekunden": 108,
+        "bytes": 4781903
+      }
+    ]
+  },
+  {
+    "id": "abitur-rundgang",
+    "titel": "Abitur-Vorbereitung Mathematik",
+    "kategorie": "erklaerfilm",
+    "datum": "2026-12-30",
+    "text": "So arbeitest du dich mit Liste, Lernzettel, Aufgaben und Lernplan durch die acht Kapitel.",
+    "fassungen": [
+      {
+        "label": "Quer 16:9",
+        "datei": "filme/abitur-rundgang.mp4",
+        "bild": "filme/abitur-rundgang.jpg",
+        "breite": 1280,
+        "hoehe": 720,
+        "sekunden": 76,
+        "bytes": 2787394
+      }
+    ]
+  },
+  {
     "id": "archiv-fotos-wiederfinden",
     "titel": "Archiv: abgelegte Fotos wiederfinden",
     "kategorie": "erklaerfilm",
