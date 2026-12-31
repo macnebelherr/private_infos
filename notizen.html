@@ -23,11 +23,12 @@
   .bereich-vortraege { --sektion-farbe: var(--farbe-vortraege); }
   .bereich-unterricht { --sektion-farbe: var(--farbe-unterricht); }
 
-  main.page.notizen-page { max-width: 1000px; }
+  main.page.notizen-page { max-width: 1100px; }
 
   .filterleiste {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 10px;
     margin-top: 28px;
   }
@@ -49,40 +50,101 @@
     border-color: var(--sektion-farbe, var(--text));
     color: var(--bg);
   }
-
-  .karten {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 14px;
-    margin-top: 24px;
-    text-align: left;
+  .suche {
+    flex: 1;
+    min-width: 200px;
+    font: inherit;
+    font-size: 16px;
+    padding: 9px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--bg-tile);
+    color: var(--text);
   }
+  .suche:focus { outline: none; border-color: var(--accent); }
+
+  /* Die Karten stehen unten als eine Liste; das Skript verteilt sie auf drei Spalten. */
+  .karten { margin-top: 28px; }
+  .spalten {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+  }
+  .spalte[hidden], .karte[hidden], .leer[hidden] { display: none; }
+  .spalte-kopf {
+    margin: 0;
+    padding-top: 10px;
+    border-top: 3px solid var(--sektion-farbe);
+    color: var(--sektion-farbe);
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .spalte-kopf span { color: var(--text-muted); font-weight: 400; margin-left: 4px; }
+  .leer { color: var(--text-muted); font-size: 14px; padding: 10px 8px; margin: 0; }
+
   .karte {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 16px 18px;
-    border-left: 5px solid var(--sektion-farbe);
-    border-radius: 4px 12px 12px 4px;
-    background: color-mix(in srgb, var(--sektion-farbe) 14%, var(--bg-tile));
+    position: relative;
+    display: block;
     color: var(--text);
     text-decoration: none;
-    transition: transform .15s, background .15s;
   }
-  .karte:hover {
-    transform: translateY(-2px);
-    background: color-mix(in srgb, var(--sektion-farbe) 24%, var(--bg-tile));
-  }
-  .karte[hidden] { display: none; }
-  .karte-titel {
-    font-size: 17px;
-    font-weight: 600;
-    line-height: 1.35;
-  }
+  .karte-titel { display: block; font-size: 16px; line-height: 1.4; }
   .karte-text {
-    font-size: 14px;
+    display: block;
+    font-size: 13.5px;
     line-height: 1.5;
     color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  /* Ansicht "Alle": Zeilen, Erklärtext erscheint beim Überfahren */
+  .spalten .karte { padding: 10px 8px; border-bottom: 1px solid var(--border); }
+  .spalten .karte:hover, .spalten .karte:focus-visible {
+    background: color-mix(in srgb, var(--sektion-farbe) 14%, var(--bg-tile));
+    outline: none;
+  }
+
+  /* Ein Bereich gewählt: eine Spalte über die ganze Breite, Karten mit Text */
+  .spalten.einzeln { grid-template-columns: minmax(0, 1fr); }
+  .einzeln .liste {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .einzeln .karte {
+    padding: 14px 16px;
+    border-left: 5px solid var(--sektion-farbe);
+    border-radius: 4px 12px 12px 4px;
+    background: color-mix(in srgb, var(--sektion-farbe) 12%, var(--bg-tile));
+  }
+  .einzeln .karte:hover { background: color-mix(in srgb, var(--sektion-farbe) 22%, var(--bg-tile)); }
+  .einzeln .karte-titel { font-size: 17px; font-weight: 600; }
+
+  @media (hover: hover) and (min-width: 801px) {
+    .spalten:not(.einzeln) .karte-text {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      z-index: 5;
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg-tile);
+      border: 1px solid var(--sektion-farbe);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+    .spalten:not(.einzeln) .karte:hover .karte-text,
+    .spalten:not(.einzeln) .karte:focus-visible .karte-text { display: block; }
+  }
+
+  @media (max-width: 800px) {
+    .spalten, .einzeln .liste { grid-template-columns: minmax(0, 1fr); }
+    .suche { flex-basis: 100%; }
+    main.page.notizen-page { text-align: left; }
   }
 </style>
 </head>
@@ -104,6 +166,7 @@
     <button class="filter bereich-lernen" type="button" data-filter="lernen" aria-pressed="false">Für mich gelernt</button>
     <button class="filter bereich-vortraege" type="button" data-filter="vortraege" aria-pressed="false">Vorträge und Infos</button>
     <button class="filter bereich-unterricht" type="button" data-filter="unterricht" aria-pressed="false">Unterricht planen</button>
+    <input class="suche" id="suche" type="search" placeholder="Notizen durchsuchen …" aria-label="Notizen durchsuchen">
   </div>
 
   <div class="karten">
@@ -158,14 +221,6 @@
       <span class="karte-titel">Varianz &amp; Standardabweichung</span>
       <span class="karte-text">Erklärfolien für Mathe Klasse 11</span>
     </a>
-    <a class="karte bereich-vortraege" data-bereich="vortraege" href="weihnachtsmann-klasse-11.html?v=4">
-      <span class="karte-titel">Weihnachtsmann-Show Klasse 11 (Folien)</span>
-      <span class="karte-text">„Datenerhebung Nordpol“: animierte Beamer-Folien zur Schoko-Aktion der Abiturienten</span>
-    </a>
-    <a class="karte bereich-vortraege" data-bereich="vortraege" href="weihnachtsmann-rede-klasse-11.pdf">
-      <span class="karte-titel">Weihnachtsmann-Rede Klasse 11 (PDF)</span>
-      <span class="karte-text">Sprechtext für den Weihnachtsmann mit 21 Klick-Markierungen zu den Folien</span>
-    </a>
     <a class="karte bereich-vortraege" data-bereich="vortraege" href="datensicherheit-erasmus.html">
       <span class="karte-titel">Datensicherheit Erasmus (Folien)</span>
       <span class="karte-text">Sicherheitskonzept zum Durchklicken: einfach erklärt, mit Technik-Teil zum Einblenden</span>
@@ -177,10 +232,6 @@
     <a class="karte bereich-vortraege" data-bereich="vortraege" href="sicherheitserklaerung-technisch.html">
       <span class="karte-titel">Sicherheitserklärung (technisch)</span>
       <span class="karte-text">Die Schul-Tools im Detail – für IT-Kolleg:innen und Administratoren</span>
-    </a>
-    <a class="karte bereich-vortraege" data-bereich="vortraege" href="busaenderungen-walsrode-vorschau.html">
-      <span class="karte-titel">Busänderungen Walsrode (Entwurf)</span>
-      <span class="karte-text">Vorschlag für eine tagesaktuelle Seite im Schulportal – mit echten Meldungen und Eingabe-Beispiel für die Kollegin</span>
     </a>
     <a class="karte bereich-vortraege" data-bereich="vortraege" href="medikationsmanagement-profi-version.html">
       <span class="karte-titel">Medikationsmanagement – Profi-Version</span>
@@ -225,13 +276,44 @@
 
 <script src="theme.js"></script>
 <script>
-  const filterButtons = document.querySelectorAll('.filter');
-  const karten = document.querySelectorAll('.karte');
-  filterButtons.forEach(btn => btn.addEventListener('click', () => {
-    const wahl = btn.dataset.filter;
-    filterButtons.forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
-    karten.forEach(k => { k.hidden = wahl !== 'alle' && k.dataset.bereich !== wahl; });
-  }));
+  // Neue Notiz = nur eine neue Karte oben in .karten; Spalten und Zähler entstehen hier.
+  const liste = document.querySelector('.karten');
+  const knoepfe = [...document.querySelectorAll('.filter')];
+  const suche = document.getElementById('suche');
+  const karten = [...liste.querySelectorAll('.karte')];
+  liste.textContent = '';
+  liste.classList.add('spalten');
+
+  const spalten = knoepfe.filter(k => k.dataset.filter !== 'alle').map(knopf => {
+    const bereich = knopf.dataset.filter;
+    const spalte = document.createElement('section');
+    spalte.className = 'spalte bereich-' + bereich;
+    spalte.innerHTML = '<h2 class="spalte-kopf"></h2><div class="liste"></div><p class="leer" hidden>Nichts gefunden</p>';
+    spalte.querySelector('h2').append(knopf.textContent, document.createElement('span'));
+    spalte.querySelector('.liste').append(...karten.filter(k => k.dataset.bereich === bereich));
+    liste.append(spalte);
+    return { bereich, spalte };
+  });
+
+  let wahl = 'alle';
+  function zeichnen() {
+    const q = suche.value.trim().toLowerCase();
+    knoepfe.forEach(k => k.setAttribute('aria-pressed', k.dataset.filter === wahl));
+    liste.classList.toggle('einzeln', wahl !== 'alle');
+    spalten.forEach(({ bereich, spalte }) => {
+      spalte.hidden = wahl !== 'alle' && bereich !== wahl;
+      let treffer = 0;
+      spalte.querySelectorAll('.karte').forEach(k => {
+        k.hidden = !k.textContent.toLowerCase().includes(q);
+        if (!k.hidden) treffer++;
+      });
+      spalte.querySelector('h2 span').textContent = treffer;
+      spalte.querySelector('.leer').hidden = treffer > 0;
+    });
+  }
+  knoepfe.forEach(k => k.addEventListener('click', () => { wahl = k.dataset.filter; zeichnen(); }));
+  suche.addEventListener('input', zeichnen);
+  zeichnen();
 </script>
 </body>
 </html>
